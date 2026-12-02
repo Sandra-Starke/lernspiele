@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expedition Organisationswissen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: ein Lernabenteuer für Masterstudierende, verspielt im Rahmen, fachlich ernst in den Aufgaben
+   IDEA die Karte einer Grabungsexpedition mit Fundbuch: drei Tempel (Wandel, Qualität, Projekte) und eine Schatzkammer
+   PICTURE große illustrierte Expeditionskarte mit Pfad, Tempeln und Lager; sie zeigt den Fortschritt
+   COLOUR Moosgrün als Grund, Sandstein für Tempel und Fundbuch, Zinnober als Akzent für das Wichtige
+   TYPE Zilla Slab für Titel und Ziffern, Source Sans 3 für Text
+   LAYOUT Laptop: Karte links breit, Fundbuch-Panel rechts; Telefon: Kopf, Karte, Panel untereinander */
+:root{color-scheme:light;--moss:#173528;--moss2:#22503b;--leaf:#2f6b4c;--sand:#e9d6ad;--sand2:#d2b47a;--stone:#b8925a;--parch:#f6efdf;--ink:#1d1a14;--mute:#5b5243;--red:#c8401f;--ok:#2d7a4a;--line:#d9c9a6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--moss);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:20px max(4vw,16px) 12px;color:var(--parch)}
+h1{font:700 clamp(30px,4vw,46px)/1.05 "Zilla Slab",Georgia,serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin:4px 0 0;color:#cfe0c9;font-size:16px}
+.hud{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:rgba(246,239,223,.12);border:1px solid rgba(246,239,223,.25);border-radius:10px;padding:6px 12px;font-size:14px;color:#e8f0e2;white-space:nowrap}
+.chip b{font:700 20px "Zilla Slab",serif;color:var(--parch);margin-left:4px}
+main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;padding:0 max(4vw,16px) 28px;align-items:start}
+.mapbox{position:sticky;top:12px;border-radius:16px;overflow:hidden;background:var(--moss2);aspect-ratio:16/10.5}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tp{cursor:pointer;outline:none}
+.tp:focus-visible .ring{stroke:#fff;stroke-width:5}
+.tp.locked{cursor:not-allowed}
+svg text{font-family:"Zilla Slab",Georgia,serif;paint-order:stroke;stroke:var(--moss);stroke-width:5px;stroke-linejoin:round}
+.panel{background:var(--parch);border-radius:16px;padding:22px clamp(16px,2.4vw,28px) 24px;box-shadow:0 1px 0 var(--line) inset;position:sticky;top:12px}
+.panel h2{font:700 26px/1.1 "Zilla Slab",serif;margin:0 0 6px;letter-spacing:-.01em}
+.kick{font-size:14px;color:var(--mute);margin:0 0 10px;font-weight:600}
+.dots{display:flex;gap:6px;margin:0 0 14px}
+.dots i{width:22px;height:8px;border-radius:4px;background:var(--line)}
+.dots i.d{background:var(--ok)}.dots i.c{background:var(--red)}
+.q{font-size:17px;margin:0 0 14px}
+.case{background:#efe3c8;border-left:4px solid var(--stone);padding:10px 12px;border-radius:6px;margin:0 0 14px;font-size:16px}
+.opts{display:grid;gap:8px;margin:0 0 12px}
+button,.btn{font:600 16px "Source Sans 3",sans-serif;min-height:44px;border-radius:10px;cursor:pointer}
+.opt{text-align:left;padding:10px 14px;background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.opt:hover{border-color:var(--stone)}
+.opt:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible,.mv:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.opt.wrong{border-color:var(--red);background:#fbe9e3;color:#6d2412}
+.opt.right{border-color:var(--ok);background:#e4f2e8;color:#163f26}
+.opt:disabled{cursor:default}
+.btn{background:var(--red);color:#fff;border:0;padding:0 20px}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.fb{border-radius:10px;padding:10px 14px;margin:10px 0 0;font-size:16px}
+.fb.ok{background:#e4f2e8;color:#163f26}.fb.no{background:#fbe9e3;color:#6d2412}.fb.hint{background:#efe3c8;color:#4a3a1c}
+.ord{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px}
+.ord li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px}
+.ord li.right{border-color:var(--ok)}.ord li.wrong{border-color:var(--red)}
+.ord .n{font:700 18px "Zilla Slab",serif;color:var(--stone)}
+.mv{width:40px;min-height:40px;border:1px solid var(--line);background:var(--parch);border-radius:8px;font-size:18px;color:var(--ink)}
+.mt{display:grid;gap:8px;margin:0 0 6px}
+.mt label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,11em);gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+.mt label.right{border-color:var(--ok)}.mt label.wrong{border-color:var(--red)}
+select,input{font:16px "Source Sans 3",sans-serif;min-height:44px;border:1.5px solid var(--stone);border-radius:8px;background:#fff;color:var(--ink);padding:0 10px;width:100%}
+.code{display:flex;gap:10px;margin:8px 0}
+.code input{width:64px;text-align:center;font:700 28px "Zilla Slab",serif}
+.find{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.find span{display:inline-flex;align-items:center;gap:8px;background:#efe3c8;border-radius:10px;padding:6px 12px;font-size:15px}
+.find b{font:700 22px "Zilla Slab",serif;color:var(--red)}
+.bars{display:grid;gap:10px;margin:10px 0 16px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.bar div{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--ok)}
+.bar span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big{margin:10px 0 0;font:700 clamp(40px,6vw,64px)/1 "Zilla Slab",serif;color:var(--red)}
+ul.tr{margin:6px 0 0;padding-left:20px}
+.note{font-size:14px;color:var(--mute);margin:14px 0 0}
+details{color:#dfe9d9;padding:0 max(4vw,16px) 28px;font-size:15px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+details p,details li{max-width:70ch}
+.modal{position:fixed;inset:0;background:rgba(10,20,14,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal.on{display:flex}
+.modal div{background:var(--parch);border-radius:14px;padding:20px;max-width:380px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.panel{position:static}.mapbox{position:relative;top:0}}
+@media(max-width:600px){.mt label{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:6em minmax(0,1fr) 4em}svg text.sm{display:none}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none!important}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.9}}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Expedition Organisationswissen</h1>
+    <p class="sub">Semesterrückblick AG 16.01 · drei Tempel, ein Code, eine Schatzkammer</p>
+  </div>
+  <div class="hud">
+    <span class="chip">Team<b id="hTeam">–</b></span>
+    <span class="chip">Punkte<b id="hPts">0</b></span>
+    <span class="chip">Zeit<b id="hTime">00:00</b></span>
+  </div>
+</header>
+<main>
+  <div class="mapbox"><svg id="map" viewBox="0 0 800 525" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Expeditionskarte mit drei Tempeln und Schatzkammer"></svg></div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+<details>
+  <summary>Hinweise für die Lehrende</summary>
+  <p>Gedacht für die ersten 20 bis 25 Minuten der Sitzung am 16.12., gespielt in Zweier- oder Dreierteams auf einem Gerät pro Team. Die Tempel decken die Foliensätze 02–04 (Wandel), 05–08 (Qualität) und 09–11 (Projekte) ab, die Schatzkammer leitet zur Kennzahlenlogik von PLG 4 über. Alle Fälle sind fiktiv und liegen bewusst außerhalb der Fallstudie der Prüfung.</p>
+  <p>Auswertung: Lassen Sie sich am Ende die Punktzahl und den Expeditionsbericht zeigen und besprechen Sie die Aufgaben, bei denen viele Teams mehrere Versuche brauchten. Das Spiel speichert nichts außerhalb des jeweiligen Browsers; es werden keine Namen oder Daten übertragen.</p>
+  <p>Punkte: 10 für eine richtige Antwort im ersten Versuch, 4 für eine richtige Antwort nach Fehlversuchen, ein Tipp kostet 3 Punkte.</p>
+  <p><button class="btn alt" id="reset" type="button" style="color:#e9f1e4;border-color:#e9f1e4">Spiel zurücksetzen</button></p>
+</details>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div><p id="mT" style="margin:0 0 12px;font-weight:600">Expedition wirklich neu starten? Punkte und Fortschritt gehen verloren.</p><div class="row"><button class="btn" id="mYes" type="button">Neu starten</button><button class="btn alt" id="mNo" type="button">Abbrechen</button></div></div></div>
+<script>
+{
+const T=[
+{id:"w",name:"Tempel des Wandels",short:"Wandel",sets:"Change, Digitalisierung, New Work (Sitzungen 02–04)",digit:4,x:205,y:300,c:[
+ {k:"mc",case:"Der Pflegedienst Weinberg hat die digitale Tourenplanung eingeführt. Schulung, Pilot und Umstellung liefen gut. Drei Monate später planen viele Teams wieder auf Papier.",q:"Welche Phase nach Lewin wurde vernachlässigt?",o:[
+  ["Unfreezing: Die Notwendigkeit der Veränderung war nicht klar.",0,"Die Umstellung lief ja zunächst. Das Auftauen hat offenbar funktioniert."],
+  ["Moving: Die neue Lösung wurde nicht richtig eingeführt.",0,"Schulung, Pilot und Umstellung liefen gut. Das Problem zeigt sich erst danach."],
+  ["Refreezing: Das Neue wurde nicht verankert und stabilisiert.",1,""],
+  ["Keine, Rückfälle sind bei Digitalprojekten normal und kein Phasenproblem.",0,"Rückfälle sind häufig, aber genau deshalb braucht es eine Stabilisierungsphase."]],
+  ex:"Refreezing heißt: Regeln, Routinen, Kennzahlen und Führungsverhalten so anpassen, dass das Neue zum Normalzustand wird, etwa Papierpläne abschaffen, Erfolge sichtbar machen, Ansprechpersonen benennen.",hint:"Lewin unterscheidet Auftauen, Verändern und Einfrieren. Wann trat das Problem auf?"},
+ {k:"ord",q:"Bringen Sie diese Schritte nach Kotter in die richtige Reihenfolge.",items:["Ein Gefühl der Dringlichkeit erzeugen","Eine Führungskoalition aufbauen","Vision und Strategie entwickeln","Die Vision kommunizieren","Kurzfristige Erfolge planen und sichtbar machen"],
+  ex:"Kotters acht Stufen: Dringlichkeit, Führungskoalition, Vision und Strategie, Kommunikation, Hindernisse beseitigen und Mitarbeitende befähigen, kurzfristige Erfolge, Erfolge konsolidieren, in der Kultur verankern.",hint:"Ohne Dringlichkeit findet sich keine Koalition, und ohne Koalition keine tragfähige Vision."},
+ {k:"mc",case:"Bei der Einführung einer neuen Übergaberoutine im Seniorenzentrum Lindenhof sagt eine erfahrene Wohnbereichsleitung im Teammeeting: „Das hatten wir 2023 schon mal, und es hat nichts gebracht.“",q:"Welche Reaktion entspricht am ehesten den Grundsätzen professionellen Veränderungsmanagements?",o:[
+  ["Den Einwand übergehen und das Tempo erhöhen, damit keine Grundsatzdebatte entsteht.",0,"Übergangener Widerstand verschwindet nicht, er wandert in den Untergrund."],
+  ["Die Erfahrungen von 2023 gemeinsam auswerten und die Wohnbereichsleitung in die Gestaltung einbinden.",1,""],
+  ["Die Einführung per Dienstanweisung verbindlich machen.",0,"Verbindlichkeit kann später nötig sein, beantwortet aber nicht die Botschaft hinter dem Einwand."],
+  ["Die Wohnbereichsleitung aus dem Projekt nehmen.",0,"Damit verliert das Projekt genau das Erfahrungswissen, das den Fehler von 2023 verhindern könnte."]],
+  ex:"Widerstand enthält eine Botschaft: Hier steckt Erfahrungswissen über ein gescheitertes Vorhaben. Wer Betroffene zu Beteiligten macht, nutzt dieses Wissen und gewinnt eine glaubwürdige Fürsprecherin.",hint:"Widerstand ist oft eine verschlüsselte Information."},
+ {k:"mc",case:"Eine Sozialstation nutzt ein gekauftes KI-Tool, das Pflegeberichte zusammenfasst. Sie hat es nicht selbst entwickelt.",q:"Welche Pflicht aus der KI-Verordnung gilt für die Sozialstation bereits heute?",o:[
+  ["Sie muss als Anbieterin eine Konformitätsbewertung durchführen.",0,"Wer ein fremdes System nutzt, ist Betreiberin, nicht Anbieterin."],
+  ["Sie muss für ausreichende KI-Kompetenz der Beschäftigten sorgen, die das Tool nutzen.",1,""],
+  ["Die Hochrisiko-Pflichten nach Anhang III gelten seit August 2026.",0,"Diese Pflichten wurden durch den Digital Omnibus auf den 02.12.2027 verschoben."],
+  ["Keine, die KI-Verordnung gilt nur für Krankenhäuser und Medizinprodukte.",0,"Die KI-Verordnung gilt branchenübergreifend."]],
+  ex:"Art. 4 KI-VO (KI-Kompetenz) gilt seit dem 02.02.2025 für Anbieter und Betreiber gleichermaßen. Die Rollenfrage Anbieter oder Betreiber entscheidet über alle weiteren Pflichten.",hint:"Prüfen Sie zuerst die Rolle der Sozialstation, dann die Fristen."}
+]},
+{id:"q",name:"Tempel der Qualität",short:"Qualität",sets:"QM-Grundlagen, Qualitätsdimensionen, Modelle, KVP (Sitzungen 05–08)",digit:7,x:430,y:170,c:[
+ {k:"match",q:"Ordnen Sie die Kennzahlen eines ambulanten Pflegedienstes den Qualitätsdimensionen nach Donabedian zu.",cats:["Strukturqualität","Prozessqualität","Ergebnisqualität"],items:[["Fachkraftquote im Team",0],["Anteil der Neuaufnahmen mit Sturzrisiko-Einschätzung in den ersten 24 Stunden",1],["Neu aufgetretene Dekubitus je 100 Versorgte",2],["Zufriedenheit der Angehörigen mit der Versorgung",2]],
+  ex:"Struktur beschreibt die Voraussetzungen (Personal, Ausstattung), Prozess das Tun (wird das Assessment durchgeführt?), Ergebnis die Wirkung bei Patientinnen und Patienten oder Angehörigen.",hint:"Fragen Sie: Voraussetzung, Handlung oder Wirkung?"},
+ {k:"mc",case:"Im Kreisklinikum Eifeltal wurde eine neue Checkliste für die Schichtübergabe vier Wochen auf einer Station erprobt. Die Auswertung zeigt: Vollständige Übergaben stiegen deutlich, der Zeitaufwand blieb gleich.",q:"Was ist jetzt der nächste Schritt im PDCA-Zyklus?",o:[
+  ["Plan: ein neues Verbesserungsziel festlegen.",0,"Erst muss das Ergebnis gesichert werden, sonst bleibt es ein Pilot."],
+  ["Do: den Test um weitere vier Wochen verlängern.",0,"Die Daten sind eindeutig, ein weiterer Test bringt wenig Neues."],
+  ["Check: die Ergebnisse erneut auswerten.",0,"Die Auswertung ist bereits erfolgt."],
+  ["Act: die Checkliste als Standard festschreiben und auf weitere Stationen übertragen.",1,""]],
+  ex:"Act heißt standardisieren, schulen, ausrollen. Danach beginnt der nächste Zyklus, das ist der Kern des kontinuierlichen Verbesserungsprozesses.",hint:"Pilot gelaufen, Ergebnis ausgewertet. Was fehlt?"},
+ {k:"mc",q:"Welche Anforderung an ein einrichtungsinternes Fehlermeldesystem (CIRS) stellt die QM-Richtlinie des G-BA NICHT?",o:[
+  ["Es muss niederschwellig zugänglich sein.",0,"Das ist eine Anforderung der QM-RL."],
+  ["Meldungen müssen freiwillig, anonym und sanktionsfrei möglich sein.",0,"Das ist der Kern der Anforderungen der QM-RL."],
+  ["Meldungen dürfen nur von Ärztinnen und Ärzten abgegeben werden.",1,""],
+  ["Meldungen werden systematisch ausgewertet und Maßnahmen auf Wirksamkeit geprüft.",0,"Auch das fordert die QM-RL."]],
+  ex:"Fehlermeldesysteme sind Mindeststandard der QM-RL (Teil A § 4, zuletzt geändert mit Wirkung zum 20.08.2026). Sie stehen allen Berufsgruppen offen; gerade die Pflege meldet viele Beinahe-Ereignisse.",hint:"Wer erlebt Beinahe-Fehler im Alltag am häufigsten?"},
+ {k:"mc",case:"Ein QM-Team will die vielen möglichen Ursachen für verspätete Entlassungen sammeln und nach Bereichen wie Mensch, Methode, Material, Umfeld und Management ordnen.",q:"Welches Werkzeug passt?",o:[
+  ["5-Why-Methode",0,"5-Why bohrt entlang einer Ursachenkette in die Tiefe, ordnet aber nicht nach Bereichen."],
+  ["Ishikawa-Diagramm",1,""],
+  ["Gantt-Diagramm",0,"Gantt plant Vorgänge über die Zeit, es analysiert keine Ursachen."],
+  ["Stakeholder-Matrix",0,"Sie ordnet Beteiligte, nicht Ursachen."]],
+  ex:"Das Ishikawa- oder Fischgrätdiagramm sammelt Ursachen in Kategorien (die 6M). 5-Why ergänzt es gut, um eine besonders wichtige Ursache in die Tiefe zu verfolgen.",hint:"Gesucht ist Breite, nicht Tiefe."},
+ {k:"mc",q:"Was ist neu an der ISO 9001:2026, die im September 2026 erschienen ist?",o:[
+  ["Der risikobasierte Ansatz entfällt.",0,"Im Gegenteil: Risiken und Chancen werden in getrennten Abschnitten genauer behandelt."],
+  ["Die oberste Leitung soll Qualitätskultur und ethisches Verhalten ausdrücklich fördern.",1,""],
+  ["Zertifikate nach ISO 9001:2015 verlieren sofort ihre Gültigkeit.",0,"Es gibt eine Übergangsfrist bis zum 30.09.2029."],
+  ["Organisationen müssen zusätzlich nach EFQM bewertet werden.",0,"EFQM ist ein eigenständiges Excellence-Modell und keine Anforderung der Norm."]],
+  ex:"Die Revision rückt Kultur und Verhalten in die Verantwortung der Leitung. Für Gesundheitseinrichtungen heißt das: Ob Fehler gemeldet werden, wird auch zur Auditfrage.",hint:"Die Revision zielt stärker auf die Führung."}
+]},
+{id:"p",name:"Tempel der Projekte",short:"Projekte",sets:"PM-Grundlagen, Planung, Steuerung (Sitzungen 09–11)",digit:2,x:640,y:310,c:[
+ {k:"mc",q:"Welches Vorhaben ist ein Projekt im Sinne der DIN 69901?",o:[
+  ["Die monatliche Erstellung der Dienstpläne",0,"Das ist wiederkehrende Linienarbeit."],
+  ["Die jährliche Pflichtschulung Hygiene",0,"Sie wiederholt sich jedes Jahr gleich, ist also Routine."],
+  ["Die Einführung einer digitalen Pflegedokumentation im Seniorenzentrum Lindenhof bis Juni 2027, mit eigenem Budget und Team",1,""],
+  ["Die tägliche Bewohnerbesprechung",0,"Das ist eine Routine im Tagesgeschäft."]],
+  ex:"Ein Projekt ist durch die Einmaligkeit seiner Bedingungen gekennzeichnet: klares Ziel, Begrenzung von Zeit, Budget und Personal, eigene Organisation.",hint:"Suchen Sie das Vorhaben, das ein Ende hat."},
+ {k:"mc",q:"Warum gehören Nicht-Ziele in den Projektsteckbrief?",o:[
+  ["Sie zeigen den Auftraggebern, was das Team nicht kann.",0,"Es geht nicht um Fähigkeiten, sondern um den Auftrag."],
+  ["Sie grenzen den Umfang ab und schützen vor schleichender Ausweitung des Auftrags.",1,""],
+  ["Sie ersetzen die Risikoanalyse.",0,"Nicht-Ziele und Risiken sind verschiedene Dinge, beide werden gebraucht."],
+  ["Sie sind nur bei IT-Projekten üblich.",0,"Gerade in Veränderungsprojekten im Gesundheits- und Sozialwesen sind sie wichtig."]],
+  ex:"Nicht-Ziele klären Erwartungen früh. Was ausdrücklich nicht Teil des Projekts ist, kann später nicht stillschweigend hinzukommen (Scope Creep).",hint:"Was passiert, wenn jede gute Idee nachträglich ins Projekt wandert?"},
+ {k:"mc",q:"Welche Formulierung ist ein Meilenstein?",o:[
+  ["Schulungen durchführen",0,"Das ist ein Arbeitspaket, es hat eine Dauer."],
+  ["Alle 40 Mitarbeitenden sind geschult (15.03.2027)",1,""],
+  ["Schulungsphase im ersten Quartal",0,"Das ist ein Zeitraum, kein prüfbares Ereignis."],
+  ["Möglichst viele Mitarbeitende schulen",0,"Nicht prüfbar und ohne Termin."]],
+  ex:"Ein Meilenstein ist ein Ereignis ohne Dauer mit prüfbarem Ergebnis und Termin. Er markiert einen Entscheidungs- oder Prüfpunkt.",hint:"Kann man an einem bestimmten Tag mit Ja oder Nein prüfen, ob er erreicht ist?"},
+ {k:"mc",case:"Statusbericht eines Digitalisierungsprojekts: Ampel durchgehend grün. Im Anhang: drei von fünf Meilensteinen verschoben, 70 Prozent des Budgets verbraucht bei rund 40 Prozent Fortschritt.",q:"Wie bewerten Sie den Bericht, und was folgt?",o:[
+  ["Grün ist vertretbar, solange das Team motiviert ist.",0,"Motivation ändert nichts an Terminen und Budget."],
+  ["Gelb, und das Team beobachtet die Entwicklung bis zum nächsten Bericht.",0,"Bei dieser Abweichung reicht Beobachten nicht mehr."],
+  ["Ein Wassermelonen-Bericht: außen grün, innen rot. Ehrliche Ampel auf Rot und Eskalation mit Entscheidungsvorlage an den Lenkungsausschuss.",1,""],
+  ["Das Budget aufstocken und die Ampel grün lassen.",0,"Ob nachfinanziert wird, entscheidet der Lenkungsausschuss, nicht das Projektteam."]],
+  ex:"Eine ehrliche Ampel ist ein Steuerungsinstrument, kein Zeugnis. Früh eskalieren eröffnet Optionen: Umfang reduzieren, Termine verschieben oder nachfinanzieren.",hint:"Vergleichen Sie Budgetverbrauch und Fortschritt."},
+ {k:"match",q:"Ordnen Sie die Beteiligten in der Macht-Interesse-Matrix der passenden Strategie zu (Einführung einer digitalen Pflegedokumentation).",cats:["Eng einbinden","Zufriedenstellen","Informiert halten","Beobachten"],items:[["Betriebsrat (hoher Einfluss, hohes Interesse)",0],["Geschäftsführung des Trägers (hoher Einfluss, mäßiges Interesse)",1],["Pflegekräfte im Nachtdienst (geringer Einfluss, hohes Interesse)",2],["Lieferant für Büromaterial (geringer Einfluss, geringes Interesse)",3]],
+  ex:"Die Matrix bestimmt Kommunikationsintensität: Hohe Macht und hohes Interesse heißt Mitgestaltung, hohe Macht bei geringem Interesse heißt gezielt zufriedenstellen. Achtung: Betroffene mit wenig formaler Macht können als Gruppe viel Einfluss gewinnen.",hint:"Zwei Achsen: Einfluss und Interesse."}
+]}];
+const V={k:"mc",q:"Letzte Prüfung vor dem Schatz: Welche Kennzahl ist vollständig formuliert?",o:[
+  ["Weniger Stürze im Wohnbereich",0,"Es fehlen Bezugsgröße, Ausgangswert, Zielwert und Zeitpunkt."],
+  ["Die Sturzrate soll deutlich sinken.",0,"„Deutlich“ ist nicht messbar."],
+  ["Sturzrate je 1.000 Belegungstage: Ausgangswert 3,1 (2026), Zielwert 2,0 bis 30.09.2027, Messung quartalsweise",1,""],
+  ["Alle Stürze werden dokumentiert.",0,"Das ist eine Maßnahme, keine Zielkennzahl."]],
+  ex:"Eine steuerbare Kennzahl hat Definition und Bezugsgröße, Ausgangswert, Zielwert, Termin und Messrhythmus. Genau das braucht ihr heute für PLG 4.",hint:"Prüfen Sie: Bezugsgröße, Ausgangswert, Zielwert, Zeitpunkt."};
+const KEY="exp-ag1601-v1";
+let S;
+const blank=()=>({team:"",t0:0,t1:0,res:{},cur:null,vault:false,won:false,pend:null});
+const P=document.getElementById("panel"),M=document.getElementById("map");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cid=(t,i)=>t+i;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const R=id=>S.res[id]||(S.res[id]={done:false,att:0,pts:0,hint:false});
+const tDone=t=>t.c.every((_,i)=>R(cid(t.id,i)).done);
+const pts=()=>Object.values(S.res).reduce((a,r)=>a+r.pts-(r.hint?3:0),0);
+const shuffle=(a,seed)=>{let s=seed;const b=a.slice();for(let i=b.length-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[b[i],b[j]]=[b[j],b[i]]}return b};
+function hud(){document.getElementById("hTeam").textContent=S.team||"–";document.getElementById("hPts").textContent=Math.max(0,pts());const e=S.t0?Math.floor(((S.t1||Date.now())-S.t0)/1000):0;document.getElementById("hTime").textContent=String(Math.floor(e/60)).padStart(2,"0")+":"+String(e%60).padStart(2,"0")}
+setInterval(hud,1000);
+function temple(t,x,y,done,active){
+  const g=done?"#e9d6ad":"#d2b47a";
+  return `<g class="tp" tabindex="0" role="button" data-t="${t}" aria-label="${esc(t==="v"?"Schatzkammer":T.find(z=>z.id===t).name)}${done?", erkundet":""}" transform="translate(${x} ${y})">
+  <ellipse cx="0" cy="58" rx="92" ry="16" fill="#0e2219" opacity=".45"/>
+  <polygon points="-80,58 80,58 66,34 -66,34" fill="${g}"/><polygon points="80,58 66,34 52,34 62,58" fill="#9c7a46"/>
+  <polygon points="-62,34 62,34 50,10 -50,10" fill="${g}"/><polygon points="62,34 50,10 38,10 46,34" fill="#9c7a46"/>
+  <polygon points="-46,10 46,10 34,-16 -34,-16" fill="${g}"/><polygon points="46,10 34,-16 24,-16 32,10" fill="#9c7a46"/>
+  <rect x="-26" y="-34" width="52" height="18" fill="${g}"/><rect x="14" y="-34" width="12" height="18" fill="#9c7a46"/>
+  <path d="M-12 58 v-20 a12 12 0 0 1 24 0 v20z" fill="#2a2116"/>
+  <line x1="-80" y1="58" x2="80" y2="58" stroke="#f6efdf" stroke-width="2" opacity=".5"/>
+  ${active&&!done?`<circle class="ring pulse" cx="0" cy="10" r="98" fill="none" stroke="#f6efdf" stroke-width="3" stroke-dasharray="6 8"/>`:`<circle class="ring" cx="0" cy="10" r="98" fill="none" stroke="transparent"/>`}
+  ${done?`<g transform="translate(0 -62)"><line x1="0" y1="0" x2="0" y2="30" stroke="#2a2116" stroke-width="3"/><path d="M0 0 h34 l-8 9 8 9 h-34z" fill="#c8401f"/></g>`:""}
+  </g>`}
+function drawMap(){
+  const done=T.map(tDone),all=done.every(Boolean);
+  const nxt=done.indexOf(false);
+  let h=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6b4c"/><stop offset="1" stop-color="#173528"/></linearGradient>
+  <linearGradient id="riv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f8aa0"/><stop offset="1" stop-color="#2d6178"/></linearGradient>
+  <g id="tree"><ellipse cx="0" cy="10" rx="16" ry="5" fill="#0e2219" opacity=".4"/><rect x="-2" y="-6" width="4" height="16" fill="#3b2a18"/><circle cx="0" cy="-14" r="14" fill="#2f6b4c"/><circle cx="-5" cy="-18" r="7" fill="#4b8a5f"/></g></defs>
+  <rect width="800" height="525" fill="url(#sky)"/>
+  <path d="M0 120 C140 80 260 140 420 100 S700 60 800 90 V0 H0z" fill="#1f4a36" opacity=".8"/>
+  <path d="M520 525 C540 440 470 400 520 330 S620 220 590 140 S640 40 700 0 H760 C700 60 670 140 690 210 S600 340 580 400 S600 480 590 525z" fill="url(#riv)" opacity=".85"/>`;
+  let s=7;for(let i=0;i<46;i++){s=s*16807%2147483647;const x=s%800;s=s*16807%2147483647;const y=60+s%440;s=s*16807%2147483647;const k=.6+(s%60)/100;
+    const near=[[205,300],[430,170],[640,310],[400,440],[70,250]].some(([a,b])=>Math.hypot(a-x,b-y)<115);if(!near)h+=`<use href="#tree" transform="translate(${x} ${y}) scale(${k})"/>`}
+  h+=`<path d="M78 285 C100 330 115 345 128 352 M282 352 C310 330 330 250 352 228 M508 228 C530 250 545 330 562 366 M560 368 C520 380 500 420 452 448" fill="none" stroke="#e9d6ad" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" opacity=".9"/>
+  <g transform="translate(70 250)"><polygon points="-26,14 0,-22 26,14" fill="#e9d6ad"/><polygon points="0,-22 26,14 8,14" fill="#b8925a"/><path d="M-6 14 L0 0 L6 14z" fill="#2a2116"/><text x="0" y="-32" text-anchor="middle" fill="#f6efdf" font-size="17">Lager</text></g>`;
+  T.forEach((t,i)=>{h+=temple(t.id,t.x,t.y,done[i],i===nxt);h+=`<text x="${t.x}" y="${t.y+100}" text-anchor="middle" fill="#f6efdf" font-size="21" font-weight="700">${t.name}</text><text class="sm" x="${t.x}" y="${t.y+122}" text-anchor="middle" fill="#cfe0c9" font-size="15">${t.c.filter((_,j)=>R(cid(t.id,j)).done).length} von ${t.c.length} Aufgaben${done[i]?" · Ziffer "+t.digit:""}</text>`});
+  h+=`<g class="tp${all?"":" locked"}" tabindex="0" role="button" data-t="v" aria-label="Schatzkammer${all?"":", noch verschlossen"}" transform="translate(400 445)">
+   <ellipse cx="0" cy="34" rx="70" ry="12" fill="#0e2219" opacity=".45"/>
+   <rect x="-48" y="-6" width="96" height="40" rx="4" fill="${S.won?"#e9d6ad":"#8a6a3c"}"/><rect x="24" y="-6" width="24" height="40" fill="#6d522c"/>
+   <path d="M-48 -6 q48 -40 96 0z" fill="${S.won?"#f3e2b6":"#a07c46"}"/><rect x="-8" y="6" width="16" height="16" rx="3" fill="${all?"#c8401f":"#2a2116"}"/>
+   ${all&&!S.won?`<circle class="ring pulse" cx="0" cy="10" r="70" fill="none" stroke="#f6efdf" stroke-width="3" stroke-dasharray="6 8"/>`:`<circle class="ring" cx="0" cy="10" r="70" fill="none" stroke="transparent"/>`}
+   <text x="0" y="62" text-anchor="middle" fill="#f6efdf" font-size="20" font-weight="700">Schatzkammer</text></g>`;
+  M.innerHTML=h;
+  M.querySelectorAll(".tp").forEach(el=>{const go=()=>openT(el.dataset.t);el.addEventListener("click",go);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})});
+}
+function openT(t){
+  if(!S.team){render();return}
+  if(t==="v"){if(!T.every(tDone)){S.cur=null;S.pend="Die Schatzkammer öffnet sich erst, wenn alle drei Tempel erkundet sind.";render();return}S.cur={t:"v",i:0}}
+  else{const tt=T.find(z=>z.id===t);let i=tt.c.findIndex((_,j)=>!R(cid(t,j)).done);S.cur={t,i:i<0?0:i}}
+  S.pend=null;save();render();
+}
+function intro(){
+  return `<p class="kick">Briefing</p><h2>Ein Semester, drei Tempel</h2>
+  <p>Euer Team bricht vom Lager auf. In jedem Tempel warten Aufgaben aus der Vorlesung. Ist ein Tempel vollständig erkundet, zeigt er eine Ziffer. Mit allen drei Ziffern öffnet ihr die Schatzkammer.</p>
+  <p style="margin:0 0 6px;font-weight:600"><label for="team">Teamname</label></p>
+  <input id="team" maxlength="24" autocomplete="off" placeholder="zum Beispiel Team Ishikawa">
+  <div class="row"><button class="btn" id="go" type="button">Expedition starten</button></div>
+  <p class="note">Richtig im ersten Versuch: 10 Punkte. Später richtig: 4 Punkte. Ein Tipp kostet 3 Punkte.</p>`}
+function overview(){
+  const found=T.filter(tDone);
+  return `<p class="kick">Fundbuch von ${esc(S.team)}</p><h2>Wohin geht es als Nächstes?</h2>
+  ${S.pend?`<p class="fb hint">${esc(S.pend)}</p>`:""}
+  <p>Wählt auf der Karte einen Tempel. Die Reihenfolge ist frei, der markierte Tempel ist ein guter nächster Schritt.</p>
+  <div class="find">${T.map(t=>`<span>${t.short} <b>${tDone(t)?t.digit:"?"}</b></span>`).join("")}</div>
+  <div class="row">${T.map(t=>`<button class="btn alt" type="button" data-go="${t.id}">${t.short}</button>`).join("")}${found.length===3?`<button class="btn" type="button" data-go="v">Zur Schatzkammer</button>`:""}</div>`}
+function chHead(t,i){
+  return `<p class="kick">${esc(t.name)} · ${esc(t.sets)}</p><div class="dots" aria-label="Fortschritt im Tempel">${t.c.map((_,j)=>`<i class="${R(cid(t.id,j)).done?"d":j===i?"c":""}"></i>`).join("")}</div>`}
+function body(c,id){
+  const r=R(id);let h=c.case?`<p class="case">${c.case}</p>`:"";h+=`<p class="q"><b>${c.q}</b></p>`;
+  if(c.k==="mc"){const order=shuffle(c.o.map((_,j)=>j),id.length*97+id.charCodeAt(0)*13+c.o.length);
+    h+=`<div class="opts">${order.map(j=>{const st=r.done&&c.o[j][1]?"right":(r.wr||[]).includes(j)?"wrong":"";return `<button class="opt ${st}" type="button" data-o="${j}" ${r.done?"disabled":""}>${c.o[j][0]}</button>`}).join("")}</div>`;
+    if(r.last!=null&&!r.done)h+=`<p class="fb no">${c.o[r.last][2]}</p>`}
+  if(c.k==="ord"){if(!r.ord)r.ord=shuffle(c.items.map((_,j)=>j),31+c.items.length);
+    h+=`<ol class="ord">${r.ord.map((j,p)=>`<li class="${r.chk?(j===p?"right":"wrong"):""}"><span class="n">${p+1}</span><span>${c.items[j]}</span><span><button class="mv" type="button" data-up="${p}" aria-label="nach oben" ${r.done?"disabled":""}>↑</button> <button class="mv" type="button" data-dn="${p}" aria-label="nach unten" ${r.done?"disabled":""}>↓</button></span></li>`).join("")}</ol>`;
+    if(!r.done)h+=`<div class="row"><button class="btn" type="button" id="chk">Reihenfolge prüfen</button></div>`;
+    if(r.chk&&!r.done)h+=`<p class="fb no">Noch nicht ganz. Grün markierte Schritte stehen richtig.</p>`}
+  if(c.k==="match"){if(!r.sel)r.sel=c.items.map(()=>"");
+    h+=`<div class="mt">${c.items.map((it,j)=>`<label class="${r.chk&&r.sel[j]!==""?(+r.sel[j]===it[1]?"right":"wrong"):""}" for="m${j}"><span>${it[0]}</span><select id="m${j}" data-m="${j}" ${r.done?"disabled":""}><option value="">bitte wählen</option>${c.cats.map((k,n)=>`<option value="${n}" ${r.sel[j]===String(n)?"selected":""}>${k}</option>`).join("")}</select></label>`).join("")}</div>`;
+    if(!r.done)h+=`<div class="row"><button class="btn" type="button" id="chk">Zuordnung prüfen</button></div>`;
+    if(r.chk&&!r.done)h+=`<p class="fb no">Noch nicht ganz. Prüft die rot markierten Zuordnungen.</p>`}
+  if(r.hint&&!r.done)h+=`<p class="fb hint"><b>Tipp:</b> ${c.hint}</p>`;
+  if(r.done)h+=`<p class="fb ok"><b>${r.att<=1?"Gelöst im ersten Versuch, 10 Punkte.":"Gelöst, 4 Punkte."}</b> ${c.ex}</p>`;
+  return h}
+function chal(){
+  const {t,i}=S.cur;let h,c,id,tt;
+  if(t==="v"){c=V;id="v0";
+    if(!S.vault){return `<p class="kick">Schatzkammer</p><h2>Das Zahlenschloss</h2><p>Gebt die drei Ziffern in der Reihenfolge Wandel, Qualität, Projekte ein.</p>
+     <div class="code">${[0,1,2].map(n=>`<input id="c${n}" inputmode="numeric" maxlength="1" aria-label="Ziffer ${n+1}">`).join("")}</div>
+     ${S.pend?`<p class="fb no">${esc(S.pend)}</p>`:""}<div class="row"><button class="btn" id="open" type="button">Schloss öffnen</button><button class="btn alt" type="button" data-back>Zur Karte</button></div>`}
+    if(S.won)return report();
+    h=`<p class="kick">Schatzkammer · Übergang zu PLG 4</p><h2>Die letzte Prüfung</h2>`}
+  else{tt=T.find(z=>z.id===t);c=tt.c[i];id=cid(t,i);h=chHead(tt,i)}
+  h+=body(c,id);const r=R(id);
+  h+=`<div class="row">`;
+  if(!r.done&&!r.hint)h+=`<button class="btn alt" type="button" id="hint">Tipp (−3)</button>`;
+  if(r.done){if(t==="v")h+=`<button class="btn" type="button" id="fin">Zum Expeditionsbericht</button>`;
+    else{const nx=tt.c.findIndex((_,j)=>!R(cid(t,j)).done);h+=nx>=0?`<button class="btn" type="button" id="next">Nächste Aufgabe</button>`:`<button class="btn" type="button" data-back>Tempel erkundet: Ziffer ${tt.digit} notieren</button>`}}
+  h+=`<button class="btn alt" type="button" data-back>Zur Karte</button></div>`;
+  return h}
+function report(){
+  if(!S.t1){S.t1=Date.now();save()}
+  const e=Math.floor((S.t1-S.t0)/60000);
+  const per=T.map(t=>{const p=t.c.reduce((a,_,j)=>a+R(cid(t.id,j)).pts,0);return [t.short,p,t.c.length*10]});
+  return `<p class="kick">Expeditionsbericht von ${esc(S.team)}</p><h2>Der Schatz ist gehoben</h2>
+  <p class="big">${Math.max(0,pts())} Punkte</p><p style="margin:4px 0 0">in ${e===1?"einer Minute":e+" Minuten"}, ${(n=>n===0?"alle Aufgaben im ersten Versuch":n===1?"eine Aufgabe mit mehreren Versuchen":n+" Aufgaben mit mehreren Versuchen")(Object.values(S.res).filter(r=>r.att>1).length)}</p>
+  <div class="bars">${per.map(([n,p,m])=>`<div class="bar"><span>${n}</span><div><i style="width:${Math.round(p/m*100)}%"></i></div><span>${p} / ${m}</span></div>`).join("")}</div>
+  <p style="margin:0;font-weight:600">Der eigentliche Schatz: drei Fragen für euer PLG 4 heute</p>
+  <ul class="tr"><li>Welche Kennzahl eures Projekts hat schon einen belegten Ausgangswert, und woher stammt er?</li><li>Welches Risiko eures Projekts würde eure Ampel als Erstes auf Rot stellen?</li><li>Was müsste nach Projektende passieren, damit das Neue bleibt (Refreezing)?</li></ul>
+  <div class="row"><button class="btn alt" type="button" data-back>Zur Karte</button></div>`}
+function render(){
+  drawMap();hud();
+  P.innerHTML=!S.team?intro():S.cur?chal():overview();
+  bind()}
+function bind(){
+  const $=s=>P.querySelector(s);
+  $("#go")?.addEventListener("click",()=>{const v=$("#team").value.trim();if(!v){$("#team").focus();return}S.team=v;S.t0=Date.now();save();render()});
+  $("#team")?.addEventListener("keydown",e=>{if(e.key==="Enter")$("#go").click()});
+  P.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>{S.cur=null;S.pend=null;save();render()}));
+  P.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>openT(b.dataset.go)));
+  if(!S.cur)return;
+  const {t,i}=S.cur,id=t==="v"?"v0":cid(t,i),c=t==="v"?V:T.find(z=>z.id===t).c[i],r=R(id);
+  const win=()=>{r.done=true;r.pts=r.att<=1?10:4;save();render()};
+  P.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{const j=+b.dataset.o;r.att++;if(c.o[j][1])win();else{r.wr=(r.wr||[]).concat(j);r.last=j;save();render()}}));
+  P.querySelectorAll("[data-up],[data-dn]").forEach(b=>b.addEventListener("click",()=>{const p=+(b.dataset.up??b.dataset.dn),q=b.dataset.up!=null?p-1:p+1;if(q<0||q>=r.ord.length)return;[r.ord[p],r.ord[q]]=[r.ord[q],r.ord[p]];r.chk=false;save();render()}));
+  P.querySelectorAll("[data-m]").forEach(s=>s.addEventListener("change",()=>{r.sel[+s.dataset.m]=s.value;r.chk=false;save()}));
+  $("#chk")?.addEventListener("click",()=>{r.att++;r.chk=true;const ok=c.k==="ord"?r.ord.every((j,p)=>j===p):c.items.every((it,j)=>r.sel[j]!==""&&+r.sel[j]===it[1]);if(ok)win();else{save();render()}});
+  $("#hint")?.addEventListener("click",()=>{r.hint=true;save();render()});
+  $("#next")?.addEventListener("click",()=>openT(t));
+  $("#fin")?.addEventListener("click",()=>{S.won=true;save();render()});
+  $("#open")?.addEventListener("click",()=>{const v=[0,1,2].map(n=>$("#c"+n).value.trim()).join("");if(v===T.map(z=>z.digit).join("")){S.vault=true;S.pend=null}else S.pend="Das Schloss rührt sich nicht. Prüft die Reihenfolge: Wandel, Qualität, Projekte.";save();render()});
+  [0,1,2].forEach(n=>{const el=$("#c"+n);el?.addEventListener("input",()=>{if(el.value&&n<2)$("#c"+(n+1)).focus()})});
+}
+const modal=document.getElementById("modal");
+document.getElementById("reset").addEventListener("click",()=>{modal.classList.add("on");document.getElementById("mNo").focus()});
+document.getElementById("mNo").addEventListener("click",()=>modal.classList.remove("on"));
+document.getElementById("mYes").addEventListener("click",()=>{S=blank();save();modal.classList.remove("on");render();window.scrollTo(0,0)});
+function start(d){
+  let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  S=Object.assign(blank(),(d&&d.team)?d:st||{});render()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
