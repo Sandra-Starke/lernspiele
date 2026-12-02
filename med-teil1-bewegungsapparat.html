@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expedition Medizin Teil 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: Lernabenteuer für Auszubildende, verspielt im Rahmen, fachlich genau in den Aufgaben
+   IDEA Expeditionskarte mit drei Tempeln (Bewegungsapparat, Krebs, Psyche) und einer Schatzkammer, ein Link je Teil
+   PICTURE illustrierte Karte, die zeigt, welcher Tempel heute offen ist und was schon erkundet wurde
+   COLOUR Moosgrün als Grund, Sandstein für Tempel und Fundbuch, Zinnober als Akzent
+   TYPE Zilla Slab für Titel und Ziffern, Source Sans 3 für Text
+   LAYOUT Laptop: Karte links, Fundbuch rechts; Telefon: Kopf, Karte, Fundbuch untereinander */
+:root{color-scheme:light;--moss:#173528;--moss2:#22503b;--sand:#e9d6ad;--stone:#b8925a;--parch:#f6efdf;--ink:#1d1a14;--mute:#5b5243;--red:#c8401f;--ok:#2d7a4a;--line:#d9c9a6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--moss);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:20px max(4vw,16px) 12px;color:var(--parch)}
+h1{font:700 clamp(28px,3.6vw,44px)/1.05 "Zilla Slab",Georgia,serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin:4px 0 0;color:#cfe0c9;font-size:16px}
+.hud{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:rgba(246,239,223,.12);border:1px solid rgba(246,239,223,.25);border-radius:10px;padding:6px 12px;font-size:14px;color:#e8f0e2;white-space:nowrap}
+.chip b{font:700 20px "Zilla Slab",serif;color:var(--parch);margin-left:4px}
+main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;padding:0 max(4vw,16px) 28px;align-items:start}
+.mapbox{position:sticky;top:12px;border-radius:16px;overflow:hidden;background:var(--moss2);aspect-ratio:16/10.5}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tp{cursor:pointer;outline:none}
+.tp:focus-visible .ring{stroke:#fff;stroke-width:5}
+.tp.off{cursor:not-allowed}
+svg text{font-family:"Zilla Slab",Georgia,serif;paint-order:stroke;stroke:var(--moss);stroke-width:5px;stroke-linejoin:round}
+.panel{background:var(--parch);border-radius:16px;padding:22px clamp(16px,2.4vw,28px) 24px;position:sticky;top:12px}
+.panel h2{font:700 26px/1.1 "Zilla Slab",serif;margin:0 0 6px;letter-spacing:-.01em}
+.kick{font-size:14px;color:var(--mute);margin:0 0 10px;font-weight:600}
+.dots{display:flex;gap:5px;margin:0 0 14px;flex-wrap:wrap}
+.dots i{width:20px;height:8px;border-radius:4px;background:var(--line)}
+.dots i.d{background:var(--ok)}.dots i.c{background:var(--red)}
+.q{font-size:17px;margin:0 0 14px}
+.case{background:#efe3c8;border-left:4px solid var(--stone);padding:10px 12px;border-radius:6px;margin:0 0 14px}
+.opts{display:grid;gap:8px;margin:0 0 12px}
+button{font:600 16px "Source Sans 3",sans-serif;min-height:44px;border-radius:10px;cursor:pointer}
+.opt{text-align:left;padding:10px 14px;background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.opt:hover{border-color:var(--stone)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.opt.wrong{border-color:var(--red);background:#fbe9e3;color:#6d2412}
+.opt.right{border-color:var(--ok);background:#e4f2e8;color:#163f26}
+.opt:disabled{cursor:default}
+.btn{background:var(--red);color:#fff;border:0;padding:0 20px}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.fb{border-radius:10px;padding:10px 14px;margin:10px 0 0}
+.fb.ok{background:#e4f2e8;color:#163f26}.fb.no{background:#fbe9e3;color:#6d2412}.fb.hint{background:#efe3c8;color:#4a3a1c}
+.ord{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px}
+.ord li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px}
+.ord li.right{border-color:var(--ok)}.ord li.wrong{border-color:var(--red)}
+.ord .n{font:700 18px "Zilla Slab",serif;color:var(--stone)}
+.mv{width:40px;min-height:40px;border:1px solid var(--line);background:var(--parch);border-radius:8px;font-size:18px;color:var(--ink)}
+.mt{display:grid;gap:8px;margin:0 0 6px}
+.mt label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,11em);gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+.mt label.right{border-color:var(--ok)}.mt label.wrong{border-color:var(--red)}
+select,input{font:16px "Source Sans 3",sans-serif;min-height:44px;border:1.5px solid var(--stone);border-radius:8px;background:#fff;color:var(--ink);padding:0 10px;width:100%}
+.code{display:flex;gap:10px;margin:8px 0}
+.code input{width:64px;text-align:center;font:700 28px "Zilla Slab",serif}
+.find{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.find span{display:inline-flex;align-items:center;gap:8px;background:#efe3c8;border-radius:10px;padding:6px 12px;font-size:15px}
+.find b{font:700 22px "Zilla Slab",serif;color:var(--red)}
+.big{margin:10px 0 0;font:700 clamp(40px,6vw,60px)/1 "Zilla Slab",serif;color:var(--red)}
+.rc{display:block;margin:8px 0 0;background:#fff;border:2px dashed var(--stone);border-radius:10px;padding:12px;font:700 clamp(18px,2.4vw,24px)/1.2 ui-monospace,Menlo,monospace;letter-spacing:.04em;overflow-wrap:anywhere;user-select:all}
+.note{font-size:14px;color:var(--mute);margin:14px 0 0}
+ul.tr{margin:6px 0 0;padding-left:20px}
+details{color:#dfe9d9;padding:0 max(4vw,16px) 28px;font-size:15px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+details p{max-width:72ch}
+details a{color:#fff}
+.modal{position:fixed;inset:0;background:rgba(10,20,14,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal.on{display:flex}
+.modal>div{background:var(--parch);border-radius:14px;padding:20px;max-width:380px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.panel,.mapbox{position:relative;top:0}}
+@media(max-width:600px){.mt label{grid-template-columns:minmax(0,1fr)}svg text.sm{display:none}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none!important}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.9}}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Expedition Medizin</h1>
+    <p class="sub">Medizinische Grundlagen · Teil 1: Erkrankungen des Bewegungsapparates</p>
+  </div>
+  <div class="hud">
+    <span class="chip">Team<b id="hTeam">–</b></span>
+    <span class="chip">Punkte<b id="hPts">0</b></span>
+    <span class="chip">Zeit<b id="hTime">00:00</b></span>
+  </div>
+</header>
+<main>
+  <div class="mapbox"><svg id="map" viewBox="0 0 800 525" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Expeditionskarte mit drei Tempeln und Schatzkammer"></svg></div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+<details>
+  <summary>Hinweise für die Trainerinnen</summary>
+  <p>Teil 1, nach dem Theorieblock Bewegungsapparat: 10 Aufgaben, etwa 15 Minuten Spielzeit plus 5 Minuten Vergleich. Ziffer dieses Teils: 3.</p>
+  <p>Am Ende zeigt das Spiel jedem Team einen Ergebniscode. Sammeln Sie die Codes (vorlesen, in den Chat posten oder abtippen) und fügen Sie sie auf der Vergleichsseite ein, dann liegen die Ergebnisse aller Teams übereinander. Das Spiel speichert nichts außerhalb des jeweiligen Browsers.</p>
+  <p>Punkte: 10 für eine richtige Antwort im ersten Versuch, 4 nach Fehlversuchen, ein Tipp kostet 3 Punkte. Alle Inhalte stammen aus der Präsentation „Medizinische Grundlagen 2. Teil“; sie ersetzen keine medizinische Beratung.</p>
+  <p><button class="btn alt" id="reset" type="button" style="color:#e9f1e4;border-color:#e9f1e4">Spiel auf diesem Gerät zurücksetzen</button></p>
+</details>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div><p id="mT" style="margin:0 0 12px;font-weight:600">Dieses Teilspiel wirklich neu starten? Punkte und Fortschritt gehen verloren.</p><div class="row"><button class="btn" id="mYes" type="button">Neu starten</button><button class="btn alt" id="mNo" type="button">Abbrechen</button></div></div></div>
+<script>
+{
+const CFG={"part": "1", "active": "b", "temples": [{"id": "b", "name": "Tempel der Bewegung", "part": "Teil 1", "digit": 3, "x": 205, "y": 300, "c": [{"k": "mc", "short": "Knochen Erwachsener", "q": "Wie viele Knochen hat ein erwachsener Mensch ungefähr?", "o": [["ca. 106", 0, "Zu wenig. Schon die Wirbelsäule und die Hände bringen viele Knochen mit."], ["ca. 206", 1, ""], ["über 300", 0, "Das gilt für Babys. Im Laufe des Wachstums verwachsen viele Knochen miteinander."], ["ca. 506", 0, "Zu viel. Die richtige Zahl liegt deutlich darunter."]], "ex": "Ein Erwachsener hat ca. 206 Knochen, ein Baby über 300. Knochen geben Form und Halt und sind Ansatzstelle für Muskeln; ihre Elastizität nimmt mit dem Alter ab.", "hint": "Babys haben mehr Knochen als Erwachsene."}, {"k": "match", "short": "Aufbau Wirbelsäule", "q": "Ordnen Sie den Abschnitten der Wirbelsäule die richtige Anzahl zu.", "cats": ["5", "7", "12", "23"], "items": [["Halswirbel", 1], ["Brustwirbel", 2], ["Lendenwirbel", 0], ["Bandscheiben", 3]], "ex": "7 Hals-, 12 Brust- und 5 Lendenwirbel, dazu Kreuz- und Steißbein. 23 Bandscheiben dienen als Stoßdämpfer. Die Wirbelsäule ist doppel-S-förmig.", "hint": "Die Brustwirbel tragen die Rippen, und davon gibt es 12 Paare."}, {"k": "match", "short": "Einteilung Erkrankungen", "q": "Ordnen Sie die Erkrankungen der Übersicht aus der Schulung zu.", "cats": ["Systemerkrankung", "Degenerative Erkrankung", "„Lokale“ Erkrankung"], "items": [["Rheumatoide Arthritis", 0], ["Osteoporose", 0], ["Arthrose", 1], ["Bandscheibenvorfall", 2], ["Sehnenscheidenentzündung", 2]], "ex": "Systemerkrankungen betreffen den ganzen Körper (Rheuma, Osteoporose). Arthrose ist degenerativ, also Verschleiß. Frakturen, Rückenschmerzen, Bandscheibenvorfall, Bänderriss, Sehnenscheidenentzündung und Fußfehlstellungen gelten als lokal.", "hint": "Welche Erkrankung entsteht durch Verschleiß mit zunehmendem Alter?"}, {"k": "mc", "short": "Fall: Morgensteifigkeit", "case": "Eine 45-jährige Versicherte berichtet von Schmerzen und Schwellungen in mehreren Fingergrundgelenken, Morgensteifigkeit, Müdigkeit und Appetitlosigkeit.", "q": "Welches Krankheitsbild passt am besten?", "o": [["Arthrose", 0, "Arthrose ist ein Verschleiß, oft an einzelnen großen Gelenken, ohne allgemeine Begleitsymptome wie Müdigkeit."], ["Chronische Polyarthritis / rheumatoide Arthritis", 1, ""], ["Gicht", 0, "Gicht beginnt meist am Großzehengrundgelenk."], ["Morbus Bechterew", 0, "Bechterew betrifft vor allem die Wirbelsäule (Lendenwirbelsäule, Iliosakralgelenke)."]], "ex": "Typisch für die rheumatoide Arthritis: Schmerzen meist in Finger- und Zehengrundgelenken, Morgensteifigkeit, Schwellungen und allgemeine Begleitsymptome. Es ist eine Autoimmunerkrankung; je früher die Behandlung beginnt, desto besser die Prognose.", "hint": "Mehrere kleine Gelenke plus allgemeine Begleitsymptome."}, {"k": "mc", "short": "Gicht Ursache", "q": "Was ist die Ursache der Gicht?", "o": [["Ablagerung von Harnsäurekristallen in Gelenken und Sehnen", 1, ""], ["Das Immunsystem greift die Gelenkinnenhaut an.", 0, "Das beschreibt eine Autoimmunerkrankung wie die rheumatoide Arthritis."], ["Verschleiß des Gelenkknorpels", 0, "Das ist Arthrose."], ["Abbau der Knochensubstanz", 0, "Das ist Osteoporose."]], "ex": "Gicht ist eine Stoffwechselerkrankung. Harnsäurekristalle lagern sich ab, häufig zuerst am Großzehengrundgelenk. Diagnostik über den Harnsäurewert im Labor; unbehandelt drohen Nierenschäden bis zum Nierenversagen.", "hint": "Gicht ist eine Stoffwechselerkrankung."}, {"k": "mc", "short": "Fall: Osteoporose-Art", "case": "Eine Versicherte nimmt nach einer Brustkrebsbehandlung seit Jahren Tamoxifen. Nun wird eine Osteoporose festgestellt.", "q": "Um welche Art der Osteoporose handelt es sich vermutlich?", "o": [["Primäre Osteoporose", 0, "Primär heißt altersbedingt, etwa durch Hormonmangel nach den Wechseljahren."], ["Sekundäre Osteoporose", 1, ""], ["Degenerative Osteoporose", 0, "Diese Einteilung gibt es nicht."], ["Traumatische Osteoporose", 0, "Diese Einteilung gibt es nicht."]], "ex": "Sekundäre Osteoporose entsteht als Folge anderer Erkrankungen (z. B. Diabetes, Leberzirrhose, Hyperthyreose) oder als Nebenwirkung von Medikamenten wie Tamoxifen oder Thyroxin.", "hint": "Steht die Osteoporose für sich, oder ist sie Folge von etwas anderem?"}, {"k": "mc", "short": "Oberschenkelhalsfraktur", "case": "Eine 82-Jährige ist zu Hause auf die Hüfte gestürzt und kann das Bein nicht mehr bewegen.", "q": "Welches Zeichen spricht besonders für eine Oberschenkelhalsfraktur?", "o": [["Das Bein wirkt kürzer und ist nach außen gedreht.", 1, ""], ["Das Bein ist stark gerötet und überwärmt.", 0, "Rötung und Wärme sprechen eher für eine Entzündung, etwa bei Gicht."], ["Die Schmerzen treten nur morgens auf.", 0, "Morgensteifigkeit ist typisch für rheumatische Erkrankungen."], ["Taubheit und Kribbeln strahlen in den Fuß aus.", 0, "Das ist typisch für einen Bandscheibenvorfall mit Nervenbeteiligung."]], "ex": "Typisch sind sofortige Unbeweglichkeit sowie ein verkürzt und nach außen gedreht wirkendes Bein. Betroffen sind vor allem ältere Menschen mit Osteoporose; meist wird operiert (z. B. Hüft-TEP), danach folgen Reha und Sturzprophylaxe.", "hint": "Schauen Sie auf die Stellung des Beins."}, {"k": "match", "short": "Rückenschmerz-Dauer", "q": "Ordnen Sie die Verlaufsformen von Rückenschmerzen der passenden Dauer zu.", "cats": ["längstens 6 Wochen", "länger als 6 Wochen", "länger als 3 Monate"], "items": [["akut", 0], ["subakut", 1], ["chronisch", 2]], "ex": "Akut: erstmalig oder nach mindestens 6 schmerzfreien Monaten, längstens 6 Wochen. Subakut: länger als 6 Wochen. Chronisch: länger als 3 Monate. Die Mehrheit der Betroffenen hat unspezifische Rückenschmerzen; es droht Chronifizierung.", "hint": "Von kurz nach lang: akut, subakut, chronisch."}, {"k": "mc", "short": "Bandscheibenvorfall Therapie", "q": "Was wird bei einem Bandscheibenvorfall ohne neurologische Ausfälle empfohlen?", "o": [["Strenge Bettruhe für mehrere Wochen", 0, "Ausdrücklich nicht: Die Folien sagen KEINE Bettruhe."], ["Sofortige Operation", 0, "Operiert wird, wenn überhaupt, bei neurologischen Ausfällen und meist erst nach konservativer Therapie."], ["Leichte bis mäßige Belastung, Schmerzmittel, Physiotherapie", 1, ""], ["Ausschließlich Hilfsmittel wie Einlagen", 0, "Einlagen helfen bei Fußfehlstellungen, nicht beim Bandscheibenvorfall."]], "ex": "Ohne Ausfälle: Schmerzmittel, leichte bis mäßige Belastung, Physiotherapie, ggf. mit psychotherapeutischen Verfahren gegen Chronifizierung. Rund 90 % der Vorfälle betreffen die Lendenwirbelsäule.", "hint": "Bewegung oder Ruhe?"}, {"k": "mc", "short": "Fehlzeiten-Report MSE", "q": "Auf welchem Platz lagen Muskel-Skelett-Erkrankungen im AOK-Fehlzeiten-Report 2023?", "o": [["Platz 1", 0, "Knapp daneben."], ["Platz 2, mit 17,4 Prozent", 1, ""], ["Platz 5", 0, "Platz 5 belegten sie bei den Krankheitskosten des Statistischen Bundesamts (2020), nicht im Fehlzeiten-Report."], ["Sie spielen bei Fehlzeiten kaum eine Rolle.", 0, "Im Gegenteil: Sie verursachen häufig lange AU-Zeiten und frühe Berentung."]], "ex": "Muskel-Skelett-Erkrankungen lagen 2023 auf Platz 2 der Fehlzeiten (17,4 %). Sie verursachen lange AU-Zeiten, sind eine häufige Ursache für frühzeitige Berentung und kosten rund 42 Mrd. Euro jährlich (2020).", "hint": "Unterscheiden Sie Fehlzeiten und Krankheitskosten."}]}, {"id": "k", "name": "Tempel der Onkologie", "part": "Teil 2", "digit": 8, "x": 430, "y": 170, "c": []}, {"id": "p", "name": "Tempel der Psyche", "part": "Teil 3", "digit": 5, "x": 640, "y": 310, "c": []}], "vault": [], "code": "385", "title": "Teil 1: Bewegungsapparat", "intro": "Euer Team bricht vom Lager auf. Heute ist der Tempel der Bewegung geöffnet: zehn Aufgaben zu Anatomie und Erkrankungen des Bewegungsapparates. Am Ende zeigt der Tempel eine Ziffer, die ihr für die Schatzkammer in Teil 3 braucht.", "intro_h": "Knochen, Gelenke, Wirbelsäule", "minutes": 15};
+const PART=CFG.part,ACT=CFG.active,VAULT=CFG.vault||[];
+const T=CFG.temples;
+const A=T.find(t=>t.id===ACT);
+const KEY="exp-med-teil"+PART+"-v1";
+let S;
+const blank=()=>({team:"",t0:0,t1:0,res:{},cur:null,vault:false,won:false,pend:null,tries:0});
+const P=document.getElementById("panel"),M=document.getElementById("map");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cid=i=>ACT+i,vid=i=>"v"+i;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const R=id=>S.res[id]||(S.res[id]={done:false,att:0,pts:0,hint:false});
+const aDone=()=>A.c.every((_,i)=>R(cid(i)).done);
+const vDone=()=>VAULT.every((_,i)=>R(vid(i)).done);
+const pts=()=>Object.values(S.res).reduce((a,r)=>a+r.pts-(r.hint?3:0),0);
+const shuffle=(a,seed)=>{let s=seed;const b=a.slice();for(let i=b.length-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[b[i],b[j]]=[b[j],b[i]]}return b};
+const slug=t=>t.toUpperCase().replace(/Ä/g,"AE").replace(/Ö/g,"OE").replace(/Ü/g,"UE").replace(/ß/g,"SS").replace(/[^A-Z0-9]/g,"").replace(/^TEAM(?=.)/,"").slice(0,12)||"TEAM";
+function resultCode(){
+  const ids=A.c.map((_,i)=>cid(i)).concat(VAULT.map((_,i)=>vid(i)));
+  return PART+"-"+slug(S.team)+"-"+ids.map(id=>{const r=R(id);if(!r.done)return "0";const n=Math.min(9,Math.max(1,r.att));return r.hint?"abcdefghi"[n-1]:String(n)}).join("")}
+function hud(){document.getElementById("hTeam").textContent=S.team||"–";document.getElementById("hPts").textContent=Math.max(0,pts());const e=S.t0?Math.floor(((S.t1||Date.now())-S.t0)/1000):0;document.getElementById("hTime").textContent=String(Math.floor(e/60)).padStart(2,"0")+":"+String(e%60).padStart(2,"0")}
+setInterval(hud,1000);
+function temple(t,done,active,off){
+  const g=off?"#9f8a63":done?"#e9d6ad":"#d2b47a",sh=off?"#7b6847":"#9c7a46";
+  return `<g class="tp${off?" off":""}" tabindex="0" role="button" data-t="${t.id}" aria-label="${esc(t.name)}${done?", erkundet":off?", gehört zu "+t.part:""}" transform="translate(${t.x} ${t.y})" opacity="${off?.72:1}">
+  <ellipse cx="0" cy="58" rx="92" ry="16" fill="#0e2219" opacity=".45"/>
+  <polygon points="-80,58 80,58 66,34 -66,34" fill="${g}"/><polygon points="80,58 66,34 52,34 62,58" fill="${sh}"/>
+  <polygon points="-62,34 62,34 50,10 -50,10" fill="${g}"/><polygon points="62,34 50,10 38,10 46,34" fill="${sh}"/>
+  <polygon points="-46,10 46,10 34,-16 -34,-16" fill="${g}"/><polygon points="46,10 34,-16 24,-16 32,10" fill="${sh}"/>
+  <rect x="-26" y="-34" width="52" height="18" fill="${g}"/><rect x="14" y="-34" width="12" height="18" fill="${sh}"/>
+  <path d="M-12 58 v-20 a12 12 0 0 1 24 0 v20z" fill="#2a2116"/>
+  ${active&&!done?`<circle class="ring pulse" cx="0" cy="10" r="98" fill="none" stroke="#f6efdf" stroke-width="3" stroke-dasharray="6 8"/>`:`<circle class="ring" cx="0" cy="10" r="98" fill="none" stroke="transparent"/>`}
+  ${done?`<g transform="translate(0 -62)"><line x1="0" y1="0" x2="0" y2="30" stroke="#2a2116" stroke-width="3"/><path d="M0 0 h34 l-8 9 8 9 h-34z" fill="#c8401f"/></g>`:""}
+  </g>`}
+function drawMap(){
+  const done=aDone(),vOpen=PART==="3"&&done;
+  let h=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6b4c"/><stop offset="1" stop-color="#173528"/></linearGradient>
+  <linearGradient id="riv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f8aa0"/><stop offset="1" stop-color="#2d6178"/></linearGradient>
+  <g id="tree"><ellipse cx="0" cy="10" rx="16" ry="5" fill="#0e2219" opacity=".4"/><rect x="-2" y="-6" width="4" height="16" fill="#3b2a18"/><circle cx="0" cy="-14" r="14" fill="#2f6b4c"/><circle cx="-5" cy="-18" r="7" fill="#4b8a5f"/></g></defs>
+  <rect width="800" height="525" fill="url(#sky)"/>
+  <path d="M0 120 C140 80 260 140 420 100 S700 60 800 90 V0 H0z" fill="#1f4a36" opacity=".8"/>
+  <path d="M520 525 C540 440 470 400 520 330 S620 220 590 140 S640 40 700 0 H760 C700 60 670 140 690 210 S600 340 580 400 S600 480 590 525z" fill="url(#riv)" opacity=".85"/>`;
+  let s=11;for(let i=0;i<46;i++){s=s*16807%2147483647;const x=s%800;s=s*16807%2147483647;const y=60+s%440;s=s*16807%2147483647;const k=.6+(s%60)/100;
+    if(![[205,300],[430,170],[640,310],[400,440],[70,250]].some(([a,b])=>Math.hypot(a-x,b-y)<115))h+=`<use href="#tree" transform="translate(${x} ${y}) scale(${k})"/>`}
+  h+=`<path d="M78 285 C100 330 115 345 128 352 M282 352 C310 330 330 250 352 228 M508 228 C530 250 545 330 562 366 M560 368 C520 380 500 420 452 448" fill="none" stroke="#e9d6ad" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" opacity=".9"/>
+  <g transform="translate(70 250)"><polygon points="-26,14 0,-22 26,14" fill="#e9d6ad"/><polygon points="0,-22 26,14 8,14" fill="#b8925a"/><path d="M-6 14 L0 0 L6 14z" fill="#2a2116"/><text x="0" y="-32" text-anchor="middle" fill="#f6efdf" font-size="17">Lager</text></g>`;
+  T.forEach(t=>{const act=t.id===ACT,d=act&&done;h+=temple(t,d,act,!act);
+    const sub=act?`${A.c.filter((_,j)=>R(cid(j)).done).length} von ${A.c.length} Aufgaben${d?" · Ziffer "+t.digit:""}`:t.part;
+    h+=`<text x="${t.x}" y="${t.y+100}" text-anchor="middle" fill="#f6efdf" font-size="21" font-weight="700">${t.name}</text><text class="sm" x="${t.x}" y="${t.y+122}" text-anchor="middle" fill="#cfe0c9" font-size="15">${sub}</text>`});
+  h+=`<g class="tp${vOpen?"":" off"}" tabindex="0" role="button" data-t="v" aria-label="Schatzkammer${vOpen?"":", noch verschlossen"}" transform="translate(400 445)">
+   <ellipse cx="0" cy="34" rx="70" ry="12" fill="#0e2219" opacity=".45"/>
+   <rect x="-48" y="-6" width="96" height="40" rx="4" fill="${S.won?"#e9d6ad":"#8a6a3c"}"/><rect x="24" y="-6" width="24" height="40" fill="#6d522c"/>
+   <path d="M-48 -6 q48 -40 96 0z" fill="${S.won?"#f3e2b6":"#a07c46"}"/><rect x="-8" y="6" width="16" height="16" rx="3" fill="${vOpen?"#c8401f":"#2a2116"}"/>
+   ${vOpen&&!S.won?`<circle class="ring pulse" cx="0" cy="10" r="70" fill="none" stroke="#f6efdf" stroke-width="3" stroke-dasharray="6 8"/>`:`<circle class="ring" cx="0" cy="10" r="70" fill="none" stroke="transparent"/>`}
+   <text x="0" y="62" text-anchor="middle" fill="#f6efdf" font-size="20" font-weight="700">Schatzkammer</text></g>`;
+  M.innerHTML=h;
+  M.querySelectorAll(".tp").forEach(el=>{const go=()=>openT(el.dataset.t);el.addEventListener("click",go);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})});
+}
+function openT(t){
+  if(!S.team){render();return}
+  S.pend=null;
+  if(t==="v"){
+    if(PART!=="3"){S.cur=null;S.pend="Die Schatzkammer öffnet sich erst in Teil 3. Notiert euch bis dahin eure Ziffern.";render();return}
+    if(!aDone()){S.cur=null;S.pend="Die Schatzkammer öffnet sich, sobald ihr den Tempel der Psyche erkundet habt.";render();return}
+    const i=VAULT.findIndex((_,j)=>!R(vid(j)).done);S.cur={t:"v",i:i<0?0:i}}
+  else if(t!==ACT){const o=T.find(z=>z.id===t);S.cur=null;S.pend=`Der ${o.name} gehört zu ${o.part} und hat einen eigenen Link.`;render();return}
+  else{const i=A.c.findIndex((_,j)=>!R(cid(j)).done);S.cur=i<0?null:{t:ACT,i}}
+  save();render();
+}
+function intro(){
+  return `<p class="kick">Briefing · ${esc(CFG.title)}</p><h2>${esc(CFG.intro_h)}</h2>
+  <p>${CFG.intro}</p>
+  <p style="margin:0 0 6px;font-weight:600"><label for="team">Teamname</label></p>
+  <input id="team" maxlength="20" autocomplete="off" placeholder="zum Beispiel Team Kniescheibe">
+  <div class="row"><button class="btn" id="go" type="button">Expedition starten</button></div>
+  <p class="note">Richtig im ersten Versuch: 10 Punkte. Später richtig: 4 Punkte. Ein Tipp kostet 3 Punkte. Spieldauer etwa ${CFG.minutes} Minuten.</p>`}
+function overview(){
+  return `<p class="kick">Fundbuch von ${esc(S.team)}</p><h2>Auf zum ${esc(A.name)}</h2>
+  ${S.pend?`<p class="fb hint">${esc(S.pend)}</p>`:""}
+  <p>Heute ist nur der markierte Tempel geöffnet. Klickt ihn auf der Karte an oder nutzt den Knopf.</p>
+  <div class="row"><button class="btn" type="button" data-go="${ACT}">${esc(A.name)} betreten</button></div>`}
+function chHead(i){
+  return `<p class="kick">${esc(A.name)} · Aufgabe ${i+1} von ${A.c.length}</p><div class="dots" aria-label="Fortschritt im Tempel">${A.c.map((_,j)=>`<i class="${R(cid(j)).done?"d":j===i?"c":""}"></i>`).join("")}</div>`}
+function body(c,id){
+  const r=R(id);let h=c.case?`<p class="case">${c.case}</p>`:"";h+=`<p class="q"><b>${c.q}</b></p>`;
+  if(c.k==="mc"){const order=shuffle(c.o.map((_,j)=>j),id.charCodeAt(0)*31+id.length*97+c.q.length);
+    h+=`<div class="opts">${order.map(j=>{const st=r.done&&c.o[j][1]?"right":(r.wr||[]).includes(j)?"wrong":"";return `<button class="opt ${st}" type="button" data-o="${j}" ${r.done?"disabled":""}>${c.o[j][0]}</button>`}).join("")}</div>`;
+    if(r.last!=null&&!r.done)h+=`<p class="fb no">${c.o[r.last][2]}</p>`}
+  if(c.k==="ord"){if(!r.ord)r.ord=shuffle(c.items.map((_,j)=>j),29+c.items.length*7);
+    h+=`<ol class="ord">${r.ord.map((j,p)=>`<li class="${r.chk?(j===p?"right":"wrong"):""}"><span class="n">${p+1}</span><span>${c.items[j]}</span><span><button class="mv" type="button" data-up="${p}" aria-label="nach oben" ${r.done?"disabled":""}>↑</button> <button class="mv" type="button" data-dn="${p}" aria-label="nach unten" ${r.done?"disabled":""}>↓</button></span></li>`).join("")}</ol>`;
+    if(!r.done)h+=`<div class="row"><button class="btn" type="button" id="chk">Reihenfolge prüfen</button></div>`;
+    if(r.chk&&!r.done)h+=`<p class="fb no">Noch nicht ganz. Grün markierte Plätze stimmen.</p>`}
+  if(c.k==="match"){if(!r.sel)r.sel=c.items.map(()=>"");
+    h+=`<div class="mt">${c.items.map((it,j)=>`<label class="${r.chk&&r.sel[j]!==""?(+r.sel[j]===it[1]?"right":"wrong"):""}" for="m${j}"><span>${it[0]}</span><select id="m${j}" data-m="${j}" ${r.done?"disabled":""}><option value="">bitte wählen</option>${c.cats.map((k,n)=>`<option value="${n}" ${r.sel[j]===String(n)?"selected":""}>${k}</option>`).join("")}</select></label>`).join("")}</div>`;
+    if(!r.done)h+=`<div class="row"><button class="btn" type="button" id="chk">Zuordnung prüfen</button></div>`;
+    if(r.chk&&!r.done)h+=`<p class="fb no">Noch nicht ganz. Prüft die rot markierten Zuordnungen.</p>`}
+  if(r.hint&&!r.done)h+=`<p class="fb hint"><b>Tipp:</b> ${c.hint}</p>`;
+  if(r.done)h+=`<p class="fb ok"><b>${r.att<=1?"Gelöst im ersten Versuch, 10 Punkte.":"Gelöst, 4 Punkte."}</b> ${c.ex}</p>`;
+  return h}
+function codePanel(){
+  return `<p style="margin:14px 0 0;font-weight:600">Euer Ergebniscode für den Vergleich</p>
+  <span class="rc" id="rc">${esc(resultCode())}</span>
+  <div class="row"><button class="btn alt" type="button" id="copy">Code kopieren</button><span id="cpm" class="note" style="margin:0"></span></div>
+  <p class="note">Gebt den Code eurer Trainerin. Auf der Vergleichsseite werden alle Teams übereinandergelegt.</p>`}
+function partDone(){
+  if(!S.t1&&PART!=="3"){S.t1=Date.now();save()}
+  const p=Math.max(0,pts());
+  if(PART==="3"&&S.won)return report();
+  const pd=S.pend?`<p class="fb hint">${esc(S.pend)}</p>`:"";
+  if(PART!=="3")return `<p class="kick">${esc(CFG.title)} · geschafft</p><h2>${esc(A.name)} erkundet</h2>${pd}
+  <div class="find"><span>Eure Ziffer <b>${A.digit}</b></span><span>Punkte <b>${p}</b></span></div>
+  <p><b>Notiert euch die Ziffer ${A.digit}.</b> Ihr braucht sie in Teil 3, um die Schatzkammer zu öffnen.</p>${codePanel()}`;
+  return `<p class="kick">${esc(A.name)} erkundet</p><h2>Die Schatzkammer wartet</h2>${pd}
+  <div class="find"><span>Ziffer aus Teil 3 <b>${A.digit}</b></span></div>
+  <p>Für das Zahlenschloss braucht ihr die Ziffern aus allen drei Teilen.</p>
+  <div class="row"><button class="btn" type="button" data-go="v">Zur Schatzkammer</button></div>`}
+function chal(){
+  const {t,i}=S.cur;let h,c,id;
+  if(t==="v"){
+    if(!S.vault){return `<p class="kick">Schatzkammer</p><h2>Das Zahlenschloss</h2><p>Gebt die drei Ziffern in der Reihenfolge Teil 1, Teil 2, Teil 3 ein.</p>
+     <div class="code">${[0,1,2].map(n=>`<input id="c${n}" inputmode="numeric" maxlength="1" aria-label="Ziffer aus Teil ${n+1}">`).join("")}</div>
+     ${S.pend?`<p class="fb no">${esc(S.pend)}</p>`:""}<div class="row"><button class="btn" id="open" type="button">Schloss öffnen</button><button class="btn alt" type="button" data-back>Zur Karte</button></div>`}
+    if(S.won)return report();
+    c=VAULT[i];id=vid(i);h=`<p class="kick">Schatzkammer · Prüfung ${i+1} von ${VAULT.length}</p><div class="dots">${VAULT.map((_,j)=>`<i class="${R(vid(j)).done?"d":j===i?"c":""}"></i>`).join("")}</div>`}
+  else{c=A.c[i];id=cid(i);h=chHead(i)}
+  h+=body(c,id);const r=R(id);
+  h+=`<div class="row">`;
+  if(!r.done&&!r.hint)h+=`<button class="btn alt" type="button" id="hint">Tipp (−3)</button>`;
+  if(r.done){
+    if(t==="v"){const nx=VAULT.findIndex((_,j)=>!R(vid(j)).done);h+=nx>=0?`<button class="btn" type="button" id="next">Nächste Prüfung</button>`:`<button class="btn" type="button" id="fin">Schatz heben</button>`}
+    else{const nx=A.c.findIndex((_,j)=>!R(cid(j)).done);h+=nx>=0?`<button class="btn" type="button" id="next">Nächste Aufgabe</button>`:`<button class="btn" type="button" data-back>Tempel abschließen</button>`}}
+  h+=`<button class="btn alt" type="button" data-back>Zur Karte</button></div>`;
+  return h}
+function report(){
+  if(!S.t1){S.t1=Date.now();save()}
+  const e=Math.floor((S.t1-S.t0)/60000);
+  return `<p class="kick">Expeditionsbericht von ${esc(S.team)}</p><h2>Der Schatz ist gehoben</h2>
+  <p class="big">${Math.max(0,pts())} Punkte</p><p style="margin:4px 0 0">in Teil 3 und der Schatzkammer, ${e<1?"unter einer Minute":e===1?"eine Minute":e+" Minuten"}</p>
+  <p style="margin:14px 0 0;font-weight:600">Der eigentliche Schatz für den Kundenkontakt</p>
+  <ul class="tr"><li>Welche Erkrankung aus heute begegnet euch am Telefon wohl am häufigsten?</li><li>Bei welchem Krankheitsbild würdet ihr auf ein Präventions- oder Unterstützungsangebot hinweisen, und auf welches?</li><li>Wo endet eure Rolle, und wann verweist ihr an Ärztin, Arzt oder Psychotherapie?</li></ul>
+  ${codePanel()}`}
+function render(){
+  drawMap();hud();
+  P.innerHTML=!S.team?intro():S.cur?chal():aDone()?partDone():overview();
+  bind()}
+function bind(){
+  const $=s=>P.querySelector(s);
+  $("#go")?.addEventListener("click",()=>{const v=$("#team").value.trim();if(!v){$("#team").focus();return}S.team=v;S.t0=Date.now();save();render()});
+  $("#team")?.addEventListener("keydown",e=>{if(e.key==="Enter")$("#go").click()});
+  P.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>{S.cur=null;S.pend=null;save();render()}));
+  P.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>openT(b.dataset.go)));
+  $("#copy")?.addEventListener("click",async()=>{const m=$("#cpm");try{await navigator.clipboard.writeText(resultCode());m.textContent="Kopiert."}catch(e){m.textContent="Bitte den Code markieren und abschreiben."}});
+  if(!S.cur)return;
+  const {t,i}=S.cur,id=t==="v"?vid(i):cid(i),c=t==="v"?VAULT[i]:A.c[i];
+  if(t==="v"&&!S.vault){
+    $("#open").addEventListener("click",()=>{const v=[0,1,2].map(n=>$("#c"+n).value.trim()).join("");if(v===CFG.code){S.vault=true;S.pend=null}else{S.tries++;S.pend=S.tries>=3?"Das Schloss rührt sich nicht. Fehlt euch eine Ziffer? Fragt eure Trainerin.":"Das Schloss rührt sich nicht. Prüft die Reihenfolge: Teil 1, Teil 2, Teil 3."}save();render()});
+    [0,1,2].forEach(n=>{const el=$("#c"+n);el.addEventListener("input",()=>{if(el.value&&n<2)$("#c"+(n+1)).focus()})});
+    return}
+  if(!c)return;
+  const r=R(id);
+  const win=()=>{r.done=true;r.pts=r.att<=1?10:4;save();render()};
+  P.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{const j=+b.dataset.o;r.att++;if(c.o[j][1])win();else{r.wr=(r.wr||[]).concat(j);r.last=j;save();render()}}));
+  P.querySelectorAll("[data-up],[data-dn]").forEach(b=>b.addEventListener("click",()=>{const p=+(b.dataset.up??b.dataset.dn),q=b.dataset.up!=null?p-1:p+1;if(q<0||q>=r.ord.length)return;[r.ord[p],r.ord[q]]=[r.ord[q],r.ord[p]];r.chk=false;save();render()}));
+  P.querySelectorAll("[data-m]").forEach(s=>s.addEventListener("change",()=>{r.sel[+s.dataset.m]=s.value;r.chk=false;save()}));
+  $("#chk")?.addEventListener("click",()=>{r.att++;r.chk=true;const ok=c.k==="ord"?r.ord.every((j,p)=>j===p):c.items.every((it,j)=>r.sel[j]!==""&&+r.sel[j]===it[1]);if(ok)win();else{save();render()}});
+  $("#hint")?.addEventListener("click",()=>{r.hint=true;save();render()});
+  $("#next")?.addEventListener("click",()=>openT(t));
+  $("#fin")?.addEventListener("click",()=>{S.won=true;save();render()});
+}
+const modal=document.getElementById("modal");
+document.getElementById("reset").addEventListener("click",()=>{modal.classList.add("on");document.getElementById("mNo").focus()});
+document.getElementById("mNo").addEventListener("click",()=>modal.classList.remove("on"));
+document.getElementById("mYes").addEventListener("click",()=>{S=blank();save();modal.classList.remove("on");render();window.scrollTo(0,0)});
+let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+S=Object.assign(blank(),st||{});render();
+}
+</script>
+</body>
+</html>

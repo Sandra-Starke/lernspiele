@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expedition Medizin Teil 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: Lernabenteuer für Auszubildende, verspielt im Rahmen, fachlich genau in den Aufgaben
+   IDEA Expeditionskarte mit drei Tempeln (Bewegungsapparat, Krebs, Psyche) und einer Schatzkammer, ein Link je Teil
+   PICTURE illustrierte Karte, die zeigt, welcher Tempel heute offen ist und was schon erkundet wurde
+   COLOUR Moosgrün als Grund, Sandstein für Tempel und Fundbuch, Zinnober als Akzent
+   TYPE Zilla Slab für Titel und Ziffern, Source Sans 3 für Text
+   LAYOUT Laptop: Karte links, Fundbuch rechts; Telefon: Kopf, Karte, Fundbuch untereinander */
+:root{color-scheme:light;--moss:#173528;--moss2:#22503b;--sand:#e9d6ad;--stone:#b8925a;--parch:#f6efdf;--ink:#1d1a14;--mute:#5b5243;--red:#c8401f;--ok:#2d7a4a;--line:#d9c9a6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--moss);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:20px max(4vw,16px) 12px;color:var(--parch)}
+h1{font:700 clamp(28px,3.6vw,44px)/1.05 "Zilla Slab",Georgia,serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin:4px 0 0;color:#cfe0c9;font-size:16px}
+.hud{display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:rgba(246,239,223,.12);border:1px solid rgba(246,239,223,.25);border-radius:10px;padding:6px 12px;font-size:14px;color:#e8f0e2;white-space:nowrap}
+.chip b{font:700 20px "Zilla Slab",serif;color:var(--parch);margin-left:4px}
+main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;padding:0 max(4vw,16px) 28px;align-items:start}
+.mapbox{position:sticky;top:12px;border-radius:16px;overflow:hidden;background:var(--moss2);aspect-ratio:16/10.5}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tp{cursor:pointer;outline:none}
+.tp:focus-visible .ring{stroke:#fff;stroke-width:5}
+.tp.off{cursor:not-allowed}
+svg text{font-family:"Zilla Slab",Georgia,serif;paint-order:stroke;stroke:var(--moss);stroke-width:5px;stroke-linejoin:round}
+.panel{background:var(--parch);border-radius:16px;padding:22px clamp(16px,2.4vw,28px) 24px;position:sticky;top:12px}
+.panel h2{font:700 26px/1.1 "Zilla Slab",serif;margin:0 0 6px;letter-spacing:-.01em}
+.kick{font-size:14px;color:var(--mute);margin:0 0 10px;font-weight:600}
+.dots{display:flex;gap:5px;margin:0 0 14px;flex-wrap:wrap}
+.dots i{width:20px;height:8px;border-radius:4px;background:var(--line)}
+.dots i.d{background:var(--ok)}.dots i.c{background:var(--red)}
+.q{font-size:17px;margin:0 0 14px}
+.case{background:#efe3c8;border-left:4px solid var(--stone);padding:10px 12px;border-radius:6px;margin:0 0 14px}
+.opts{display:grid;gap:8px;margin:0 0 12px}
+button{font:600 16px "Source Sans 3",sans-serif;min-height:44px;border-radius:10px;cursor:pointer}
+.opt{text-align:left;padding:10px 14px;background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.opt:hover{border-color:var(--stone)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.opt.wrong{border-color:var(--red);background:#fbe9e3;color:#6d2412}
+.opt.right{border-color:var(--ok);background:#e4f2e8;color:#163f26}
+.opt:disabled{cursor:default}
+.btn{background:var(--red);color:#fff;border:0;padding:0 20px}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.fb{border-radius:10px;padding:10px 14px;margin:10px 0 0}
+.fb.ok{background:#e4f2e8;color:#163f26}.fb.no{background:#fbe9e3;color:#6d2412}.fb.hint{background:#efe3c8;color:#4a3a1c}
+.ord{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px}
+.ord li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px}
+.ord li.right{border-color:var(--ok)}.ord li.wrong{border-color:var(--red)}
+.ord .n{font:700 18px "Zilla Slab",serif;color:var(--stone)}
+.mv{width:40px;min-height:40px;border:1px solid var(--line);background:var(--parch);border-radius:8px;font-size:18px;color:var(--ink)}
+.mt{display:grid;gap:8px;margin:0 0 6px}
+.mt label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,11em);gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+.mt label.right{border-color:var(--ok)}.mt label.wrong{border-color:var(--red)}
+select,input{font:16px "Source Sans 3",sans-serif;min-height:44px;border:1.5px solid var(--stone);border-radius:8px;background:#fff;color:var(--ink);padding:0 10px;width:100%}
+.code{display:flex;gap:10px;margin:8px 0}
+.code input{width:64px;text-align:center;font:700 28px "Zilla Slab",serif}
+.find{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.find span{display:inline-flex;align-items:center;gap:8px;background:#efe3c8;border-radius:10px;padding:6px 12px;font-size:15px}
+.find b{font:700 22px "Zilla Slab",serif;color:var(--red)}
+.big{margin:10px 0 0;font:700 clamp(40px,6vw,60px)/1 "Zilla Slab",serif;color:var(--red)}
+.rc{display:block;margin:8px 0 0;background:#fff;border:2px dashed var(--stone);border-radius:10px;padding:12px;font:700 clamp(18px,2.4vw,24px)/1.2 ui-monospace,Menlo,monospace;letter-spacing:.04em;overflow-wrap:anywhere;user-select:all}
+.note{font-size:14px;color:var(--mute);margin:14px 0 0}
+ul.tr{margin:6px 0 0;padding-left:20px}
+details{color:#dfe9d9;padding:0 max(4vw,16px) 28px;font-size:15px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+details p{max-width:72ch}
+details a{color:#fff}
+.modal{position:fixed;inset:0;background:rgba(10,20,14,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal.on{display:flex}
+.modal>div{background:var(--parch);border-radius:14px;padding:20px;max-width:380px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.panel,.mapbox{position:relative;top:0}}
+@media(max-width:600px){.mt label{grid-template-columns:minmax(0,1fr)}svg text.sm{display:none}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none!important}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.9}}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Expedition Medizin</h1>
+    <p class="sub">Medizinische Grundlagen · Teil 2: Krebserkrankungen</p>
+  </div>
+  <div class="hud">
+    <span class="chip">Team<b id="hTeam">–</b></span>
+    <span class="chip">Punkte<b id="hPts">0</b></span>
+    <span class="chip">Zeit<b id="hTime">00:00</b></span>
+  </div>
+</header>
+<main>
+  <div class="mapbox"><svg id="map" viewBox="0 0 800 525" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Expeditionskarte mit drei Tempeln und Schatzkammer"></svg></div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+<details>
+  <summary>Hinweise für die Trainerinnen</summary>
+  <p>Teil 2, nach Gruppenarbeit und Präsentationen: 10 Aufgaben, etwa 15 Minuten Spielzeit plus 5 Minuten Vergleich. Ziffer dieses Teils: 8.</p>
+  <p>Am Ende zeigt das Spiel jedem Team einen Ergebniscode. Sammeln Sie die Codes (vorlesen, in den Chat posten oder abtippen) und fügen Sie sie auf der Vergleichsseite ein, dann liegen die Ergebnisse aller Teams übereinander. Das Spiel speichert nichts außerhalb des jeweiligen Browsers.</p>
+  <p>Punkte: 10 für eine richtige Antwort im ersten Versuch, 4 nach Fehlversuchen, ein Tipp kostet 3 Punkte. Alle Inhalte stammen aus der Präsentation „Medizinische Grundlagen 2. Teil“; sie ersetzen keine medizinische Beratung.</p>
+  <p><button class="btn alt" id="reset" type="button" style="color:#e9f1e4;border-color:#e9f1e4">Spiel auf diesem Gerät zurücksetzen</button></p>
+</details>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div><p id="mT" style="margin:0 0 12px;font-weight:600">Dieses Teilspiel wirklich neu starten? Punkte und Fortschritt gehen verloren.</p><div class="row"><button class="btn" id="mYes" type="button">Neu starten</button><button class="btn alt" id="mNo" type="button">Abbrechen</button></div></div></div>
+<script>
+{
+const CFG={"part": "2", "active": "k", "temples": [{"id": "b", "name": "Tempel der Bewegung", "part": "Teil 1", "digit": 3, "x": 205, "y": 300, "c": []}, {"id": "k", "name": "Tempel der Onkologie", "part": "Teil 2", "digit": 8, "x": 430, "y": 170, "c": [{"k": "mc", "short": "Begriff Mortalität", "q": "Was gibt die Mortalität an?", "o": [["Wie viele Menschen in einem Zeitraum neu erkranken", 0, "Das ist die Neuerkrankungsrate (Inzidenz)."], ["Wie viele Menschen in einem Zeitraum an einer Krankheit sterben", 1, ""], ["Wie viele Menschen nach 5 Jahren noch leben", 0, "Das ist die 5-Jahres-Überlebensrate."], ["Wie viele Menschen eine Krankheit vererben", 0, "Das ist kein epidemiologischer Fachbegriff."]], "ex": "Mortalität bezeichnet die Zahl der Menschen, die innerhalb eines bestimmten Zeitraums an einer Krankheit versterben. 2021 starben in Deutschland 227.890 Menschen an Krebs.", "hint": "Lateinisch mors heißt Tod."}, {"k": "mc", "short": "Krebstod bei Männern", "q": "Welche Krebsart verursacht bei Männern die meisten Krebs-Todesfälle?", "o": [["Prostatakrebs", 0, "Prostatakrebs ist häufig, hat aber eine 5-Jahres-Überlebensrate von 91 %."], ["Darmkrebs", 0, "Darmkrebs ist häufig, liegt bei den Todesfällen der Männer aber nicht vorn."], ["Lungenkrebs (Bronchialkarzinom)", 1, ""], ["Bauchspeicheldrüsenkrebs", 0, "Sehr tödlich, aber seltener."]], "ex": "2021 starben rund 27.000 Männer an Lungenkrebs. Bei Frauen steht Lungenkrebs unter den Krebs-Todesursachen inzwischen auf Platz 2 nach Brustkrebs.", "hint": "Denken Sie an den wichtigsten Risikofaktor Rauchen."}, {"k": "match", "short": "5-Jahres-Überleben", "q": "Ordnen Sie jeder Krebsart ihre relative 5-Jahres-Überlebensrate laut Schulung zu.", "cats": ["ca. 91 %", "ca. 87 %", "ca. 10–15 %", "ca. 6–8 %"], "items": [["Prostatakrebs", 0], ["Brustkrebs", 1], ["Bronchialkrebs", 2], ["Bauchspeicheldrüsenkrebs", 3]], "ex": "Prostata 91 %, Brust 87 %, Bronchien 10–15 %, Pankreas 6,4 % (Männer) bzw. 7,6 % (Frauen). Bei allen hängt die Prognose stark vom Stadium bei Diagnose ab.", "hint": "Die beiden Krebsarten mit Vorsorgeuntersuchungen schneiden am besten ab."}, {"k": "mc", "short": "Risikofaktor Lungenkrebs", "q": "Welcher Anteil der an Bronchialkrebs Erkrankten sind laut Schulung Raucherinnen und Raucher?", "o": [["ca. 25 %", 0, "Deutlich zu niedrig."], ["ca. 50 %", 0, "Zu niedrig."], ["ca. 75 %", 0, "Noch zu niedrig."], ["ca. 95 %", 1, ""]], "ex": "Inhalatives Tabakrauchen ist mit Abstand der wichtigste Risikofaktor: 95 % aller Erkrankten sind Raucher. Weitere Faktoren: Adipositas, Ernährung, Genetik, Umwelteinflüsse, Infektionen.", "hint": "Fast alle."}, {"k": "match", "short": "Diagnostik zuordnen", "q": "Ordnen Sie die Untersuchung der Krebsart zu, bei der sie in der Schulung genannt wurde.", "cats": ["Prostata", "Brust", "Pankreas", "Bronchien", "Darm"], "items": [["PSA-Test", 0], ["Mammographie", 1], ["Tumormarker CA 19-9 und ERCP", 2], ["Bronchoskopie mit Gewebeprobe", 3], ["Koloskopie (Darmspiegelung)", 4]], "ex": "PSA-Wert bei Prostatakrebs, Mammographie bei Brustkrebs, CA 19-9 und ERCP beim Pankreaskarzinom, Bronchoskopie beim Bronchialkarzinom und Koloskopie beim Darmkrebs. Bildgebung (CT, MRT, Sono) kommt bei allen vor.", "hint": "Achten Sie auf Wortteile: Mamma, Bronchus, Kolon."}, {"k": "mc", "short": "Pankreas Prognose", "q": "Warum ist die Prognose bei Bauchspeicheldrüsenkrebs so ungünstig?", "o": [["Weil es keine Therapie gibt", 0, "Es gibt Operation, Chemo- und Strahlentherapie sowie Palliativtherapie."], ["Weil der Krebs bei über der Hälfte der Betroffenen bei Diagnose schon zu weit fortgeschritten ist", 1, ""], ["Weil er fast nur bei jungen Menschen auftritt", 0, "Das sagen die Folien nicht; Risikofaktoren sind u. a. Rauchen, Alkohol, Adipositas und chronische Pankreatitis."], ["Weil er immer erblich ist", 0, "Familiäre Belastung ist nur einer von mehreren Risikofaktoren."]], "ex": "Frühe Symptome sind unspezifisch (Oberbauch- oder Rückenschmerzen, Gewichtsverlust, Gelbsucht). Bei über 50 % ist eine Heilung bei Feststellung nicht mehr möglich; die 5-Jahres-Überlebensrate liegt bei 6,4 % (Männer) bzw. 7,6 % (Frauen).", "hint": "Wann wird der Krebs meist entdeckt?"}, {"k": "mc", "short": "TNM: das N", "q": "Wofür steht das N in der TNM-Klassifikation?", "o": [["Nebenwirkungen der Therapie", 0, "Die TNM-Klassifikation beschreibt den Tumor, nicht die Therapie."], ["Befall der Lymphknoten", 1, ""], ["Nachsorge-Intervall", 0, "Nachsorge ist nicht Teil der Klassifikation."], ["Neubildung von Gewebe", 0, "Klingt plausibel, ist aber nicht gemeint."]], "ex": "T steht für Größe und Ausdehnung des Tumors, N für den Lymphknotenbefall (Nodus), M für Fernmetastasen. Aus den drei Werten ergibt sich das Stadium, etwa Stadium 4 bei jedem M1.", "hint": "Lateinisch nodus heißt Knoten."}, {"k": "mc", "short": "Darmkrebs Lokalisation", "q": "Wo tritt Darmkrebs laut Schulung am häufigsten auf?", "o": [["Im aufsteigenden Dickdarm", 0, "Dort sind es 25 von 100."], ["Im querverlaufenden Dickdarm", 0, "Dort sind es 15 von 100."], ["Im Mastdarm (Rektum)", 1, ""], ["Im Dünndarm", 0, "Über 95 % der bösartigen Darmtumoren betreffen Dick- und Mastdarm."]], "ex": "Rund 55 von 100 kolorektalen Karzinomen liegen im Mastdarm (Rektum). Darum gehören Tastuntersuchung und Spiegelung zur Diagnostik; die Stuhluntersuchung ist ab 50 Jahren vorgesehen.", "hint": "Mehr als die Hälfte sitzt am Ende des Darms."}, {"k": "mc", "short": "Brustkrebs Nachsorge", "q": "Wie lange dauert die Nachsorge bei Brustkrebs laut Schulung mindestens?", "o": [["1 Jahr", 0, "Viel zu kurz: Rezidive und Metastasen sind auch nach längerer Zeit möglich."], ["5 Jahre", 0, "Fünf Jahre ist die übliche Zeitspanne für Überlebensraten, die Nachsorge dauert länger."], ["mindestens 10 Jahre", 1, ""], ["Nur bis zum Ende der Chemotherapie", 0, "Die Nachsorge beginnt dann erst."]], "ex": "Die Nachsorge dauert mindestens 10 Jahre und richtet sich nach der Deutschen Krebsgesellschaft. Für die Kasse relevant: Reha, psychische Unterstützung sowie Heil- und Hilfsmittel wie Perücke, Brustprothese, Lymphdrainage und Kompressionsstrumpf.", "hint": "Rezidive sind auch nach vielen Jahren noch möglich."}, {"k": "mc", "short": "Brustkrebs erblich", "q": "Welcher Anteil der Brustkrebserkrankungen ist laut Schulung erblich bedingt?", "o": [["5 bis 10 %", 1, ""], ["30 bis 40 %", 0, "Zu hoch. Die meisten Erkrankungen sind nicht erblich bedingt."], ["über 80 %", 0, "Deutlich zu hoch."], ["0 %, Brustkrebs ist nie erblich", 0, "Falsch: Genetische Risikofaktoren spielen bei einem kleinen Teil eine Rolle."]], "ex": "5 bis 10 % der Fälle sind erblich bedingt. Weitere Risikofaktoren: hormonelle Faktoren, Rauchen, Bewegungsmangel, täglicher Alkohol, fettreiche Ernährung und höheres Alter.", "hint": "Ein kleiner Teil."}]}, {"id": "p", "name": "Tempel der Psyche", "part": "Teil 3", "digit": 5, "x": 640, "y": 310, "c": []}], "vault": [], "code": "385", "title": "Teil 2: Krebserkrankungen", "intro": "Nach der Gruppenarbeit öffnet sich der Tempel der Onkologie: zehn Aufgaben zu den Präsentationen der Gruppen und zum Darmkrebs. Am Ende wartet die zweite Ziffer für die Schatzkammer.", "intro_h": "Prostata, Pankreas, Brust, Bronchien, Darm", "minutes": 15};
+const PART=CFG.part,ACT=CFG.active,VAULT=CFG.vault||[];
+const T=CFG.temples;
+const A=T.find(t=>t.id===ACT);
+const KEY="exp-med-teil"+PART+"-v1";
+let S;
+const blank=()=>({team:"",t0:0,t1:0,res:{},cur:null,vault:false,won:false,pend:null,tries:0});
+const P=document.getElementById("panel"),M=document.getElementById("map");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cid=i=>ACT+i,vid=i=>"v"+i;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const R=id=>S.res[id]||(S.res[id]={done:false,att:0,pts:0,hint:false});
+const aDone=()=>A.c.every((_,i)=>R(cid(i)).done);
+const vDone=()=>VAULT.every((_,i)=>R(vid(i)).done);
+const pts=()=>Object.values(S.res).reduce((a,r)=>a+r.pts-(r.hint?3:0),0);
+const shuffle=(a,seed)=>{let s=seed;const b=a.slice();for(let i=b.length-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[b[i],b[j]]=[b[j],b[i]]}return b};
+const slug=t=>t.toUpperCase().replace(/Ä/g,"AE").replace(/Ö/g,"OE").replace(/Ü/g,"UE").replace(/ß/g,"SS").replace(/[^A-Z0-9]/g,"").replace(/^TEAM(?=.)/,"").slice(0,12)||"TEAM";
+function resultCode(){
+  const ids=A.c.map((_,i)=>cid(i)).concat(VAULT.map((_,i)=>vid(i)));
+  return PART+"-"+slug(S.team)+"-"+ids.map(id=>{const r=R(id);if(!r.done)return "0";const n=Math.min(9,Math.max(1,r.att));return r.hint?"abcdefghi"[n-1]:String(n)}).join("")}
+function hud(){document.getElementById("hTeam").textContent=S.team||"–";document.getElementById("hPts").textContent=Math.max(0,pts());const e=S.t0?Math.floor(((S.t1||Date.now())-S.t0)/1000):0;document.getElementById("hTime").textContent=String(Math.floor(e/60)).padStart(2,"0")+":"+String(e%60).padStart(2,"0")}
+setInterval(hud,1000);
+function temple(t,done,active,off){
+  const g=off?"#9f8a63":done?"#e9d6ad":"#d2b47a",sh=off?"#7b6847":"#9c7a46";
+  return `<g class="tp${off?" off":""}" tabindex="0" role="button" data-t="${t.id}" aria-label="${esc(t.name)}${done?", erkundet":off?", gehört zu "+t.part:""}" transform="translate(${t.x} ${t.y})" opacity="${off?.72:1}">
+  <ellipse cx="0" cy="58" rx="92" ry="16" fill="#0e2219" opacity=".45"/>
+  <polygon points="-80,58 80,58 66,34 -66,34" fill="${g}"/><polygon points="80,58 66,34 52,34 62,58" fill="${sh}"/>
+  <polygon points="-62,34 62,34 50,10 -50,10" fill="${g}"/><polygon points="62,34 50,10 38,10 46,34" fill="${sh}"/>
+  <polygon points="-46,10 46,10 34,-16 -34,-16" fill="${g}"/><polygon points="46,10 34,-16 24,-16 32,10" fill="${sh}"/>
+  <rect x="-26" y="-34" width="52" height="18" fill="${g}"/><rect x="14" y="-34" width="12" height="18" fill="${sh}"/>
+  <path d="M-12 58 v-20 a12 12 0 0 1 24 0 v20z" fill="#2a2116"/>
+  ${active&&!done?`<circle class="ring pulse" cx="0" cy="10" r="98" fill="none" stroke="#f6efdf" stroke-width="3" stroke-dasharray="6 8"/>`:`<circle class="ring" cx="0" cy="10" r="98" fill="none" stroke="transparent"/>`}
+  ${done?`<g transform="translate(0 -62)"><line x1="0" y1="0" x2="0" y2="30" stroke="#2a2116" stroke-width="3"/><path d="M0 0 h34 l-8 9 8 9 h-34z" fill="#c8401f"/></g>`:""}
+  </g>`}
+function drawMap(){
+  const done=aDone(),vOpen=PART==="3"&&done;
+  let h=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6b4c"/><stop offset="1" stop-color="#173528"/></linearGradient>
+  <linearGradient id="riv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f8aa0"/><stop offset="1" stop-color="#2d6178"/></linearGradient>
+  <g id="tree"><ellipse cx="0" cy="10" rx="16" ry="5" fill="#0e2219" opacity=".4"/><rect x="-2" y="-6" width="4" height="16" fill="#3b2a18"/><circle cx="0" cy="-14" r="14" fill="#2f6b4c"/><circle cx="-5" cy="-18" r="7" fill="#4b8a5f"/></g></defs>
+  <rect width="800" height="525" fill="url(#sky)"/>
+  <path d="M0 120 C140 80 260 140 420 100 S700 60 800 90 V0 H0z" fill="#1f4a36" opacity=".8"/>
+  <path d="M520 525 C540 440 470 400 520 330 S620 220 590 140 S640 40 700 0 H760 C700 60 670 140 690 210 S600 340 580 400 S600 480 590 525z" fill="url(#riv)" opacity=".85"/>`;
+  let s=11;for(let i=0;i<46;i++){s=s*16807%2147483647;const x=s%800;s=s*16807%2147483647;const y=60+s%440;s=s*16807%2147483647;const k=.6+(s%60)/100;
+    if(![[205,300],[430,170],[640,310],[400,440],[70,250]].some(([a,b])=>Math.hypot(a-x,b-y)<115))h+=`<use href="#tree" transform="translate(${x} ${y}) scale(${k})"/>`}
+  h+=`<path d="M78 285 C100 330 115 345 128 352 M282 352 C310 330 330 250 352 228 M508 228 C530 250 545 330 562 366 M560 368 C520 380 500 420 452 448" fill="none" stroke="#e9d6ad" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" opacity=".9"/>
+  <g transform="translate(70 250)"><polygon points="-26,14 0,-22 26,14" fill="#e9d6ad"/><polygon points="0,-22 26,14 8,14" fill="#b8925a"/><path d="M-6 14 L0 0 L6 14z" fill="#2a2116"/><text x="0" y="-32" text-anchor="middle" fill="#f6efdf" font-size="17">Lager</text></g>`;
+  T.forEach(t=>{const act=t.id===ACT,d=act&&done;h+=temple(t,d,act,!act);
+    const sub=act?`${A.c.filter((_,j)=>R(cid(j)).done).length} von ${A.c.length} Aufgaben${d?" · Ziffer "+t.digit:""}`:t.part;
+    h+=`<text x="${t.x}" y="${t.y+100}" text-anchor="middle" fill="#f6efdf" font-size="21" font-weight="700">${t.name}</text><text class="sm" x="${t.x}" y="${t.y+122}" text-anchor="middle" fill="#cfe0c9" font-size="15">${sub}</text>`});
+  h+=`<g class="tp${vOpen?"":" off"}" tabindex="0" role="button" data-t="v" aria-label="Schatzkammer${vOpen?"":", noch verschlossen"}" transform="translate(400 445)">
+   <ellipse cx="0" cy="34" rx="70" ry="12" fill="#0e2219" opacity=".45"/>
+   <rect x="-48" y="-6" width="96" height="40" rx="4" fill="${S.won?"#e9d6ad":"#8a6a3c"}"/><rect x="24" y="-6" width="24" height="40" fill="#6d522c"/>
+   <path d="M-48 -6 q48 -40 96 0z" fill="${S.won?"#f3e2b6":"#a07c46"}"/><rect x="-8" y="6" width="16" height="16" rx="3" fill="${vOpen?"#c8401f":"#2a2116"}"/>
+   ${vOpen&&!S.won?`<circle class="ring pulse" cx="0" cy="10" r="70" fill="none" stroke="#f6efdf" stroke-width="3" stroke-dasharray="6 8"/>`:`<circle class="ring" cx="0" cy="10" r="70" fill="none" stroke="transparent"/>`}
+   <text x="0" y="62" text-anchor="middle" fill="#f6efdf" font-size="20" font-weight="700">Schatzkammer</text></g>`;
+  M.innerHTML=h;
+  M.querySelectorAll(".tp").forEach(el=>{const go=()=>openT(el.dataset.t);el.addEventListener("click",go);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})});
+}
+function openT(t){
+  if(!S.team){render();return}
+  S.pend=null;
+  if(t==="v"){
+    if(PART!=="3"){S.cur=null;S.pend="Die Schatzkammer öffnet sich erst in Teil 3. Notiert euch bis dahin eure Ziffern.";render();return}
+    if(!aDone()){S.cur=null;S.pend="Die Schatzkammer öffnet sich, sobald ihr den Tempel der Psyche erkundet habt.";render();return}
+    const i=VAULT.findIndex((_,j)=>!R(vid(j)).done);S.cur={t:"v",i:i<0?0:i}}
+  else if(t!==ACT){const o=T.find(z=>z.id===t);S.cur=null;S.pend=`Der ${o.name} gehört zu ${o.part} und hat einen eigenen Link.`;render();return}
+  else{const i=A.c.findIndex((_,j)=>!R(cid(j)).done);S.cur=i<0?null:{t:ACT,i}}
+  save();render();
+}
+function intro(){
+  return `<p class="kick">Briefing · ${esc(CFG.title)}</p><h2>${esc(CFG.intro_h)}</h2>
+  <p>${CFG.intro}</p>
+  <p style="margin:0 0 6px;font-weight:600"><label for="team">Teamname</label></p>
+  <input id="team" maxlength="20" autocomplete="off" placeholder="zum Beispiel Team Kniescheibe">
+  <div class="row"><button class="btn" id="go" type="button">Expedition starten</button></div>
+  <p class="note">Richtig im ersten Versuch: 10 Punkte. Später richtig: 4 Punkte. Ein Tipp kostet 3 Punkte. Spieldauer etwa ${CFG.minutes} Minuten.</p>`}
+function overview(){
+  return `<p class="kick">Fundbuch von ${esc(S.team)}</p><h2>Auf zum ${esc(A.name)}</h2>
+  ${S.pend?`<p class="fb hint">${esc(S.pend)}</p>`:""}
+  <p>Heute ist nur der markierte Tempel geöffnet. Klickt ihn auf der Karte an oder nutzt den Knopf.</p>
+  <div class="row"><button class="btn" type="button" data-go="${ACT}">${esc(A.name)} betreten</button></div>`}
+function chHead(i){
+  return `<p class="kick">${esc(A.name)} · Aufgabe ${i+1} von ${A.c.length}</p><div class="dots" aria-label="Fortschritt im Tempel">${A.c.map((_,j)=>`<i class="${R(cid(j)).done?"d":j===i?"c":""}"></i>`).join("")}</div>`}
+function body(c,id){
+  const r=R(id);let h=c.case?`<p class="case">${c.case}</p>`:"";h+=`<p class="q"><b>${c.q}</b></p>`;
+  if(c.k==="mc"){const order=shuffle(c.o.map((_,j)=>j),id.charCodeAt(0)*31+id.length*97+c.q.length);
+    h+=`<div class="opts">${order.map(j=>{const st=r.done&&c.o[j][1]?"right":(r.wr||[]).includes(j)?"wrong":"";return `<button class="opt ${st}" type="button" data-o="${j}" ${r.done?"disabled":""}>${c.o[j][0]}</button>`}).join("")}</div>`;
+    if(r.last!=null&&!r.done)h+=`<p class="fb no">${c.o[r.last][2]}</p>`}
+  if(c.k==="ord"){if(!r.ord)r.ord=shuffle(c.items.map((_,j)=>j),29+c.items.length*7);
+    h+=`<ol class="ord">${r.ord.map((j,p)=>`<li class="${r.chk?(j===p?"right":"wrong"):""}"><span class="n">${p+1}</span><span>${c.items[j]}</span><span><button class="mv" type="button" data-up="${p}" aria-label="nach oben" ${r.done?"disabled":""}>↑</button> <button class="mv" type="button" data-dn="${p}" aria-label="nach unten" ${r.done?"disabled":""}>↓</button></span></li>`).join("")}</ol>`;
+    if(!r.done)h+=`<div class="row"><button class="btn" type="button" id="chk">Reihenfolge prüfen</button></div>`;
+    if(r.chk&&!r.done)h+=`<p class="fb no">Noch nicht ganz. Grün markierte Plätze stimmen.</p>`}
+  if(c.k==="match"){if(!r.sel)r.sel=c.items.map(()=>"");
+    h+=`<div class="mt">${c.items.map((it,j)=>`<label class="${r.chk&&r.sel[j]!==""?(+r.sel[j]===it[1]?"right":"wrong"):""}" for="m${j}"><span>${it[0]}</span><select id="m${j}" data-m="${j}" ${r.done?"disabled":""}><option value="">bitte wählen</option>${c.cats.map((k,n)=>`<option value="${n}" ${r.sel[j]===String(n)?"selected":""}>${k}</option>`).join("")}</select></label>`).join("")}</div>`;
+    if(!r.done)h+=`<div class="row"><button class="btn" type="button" id="chk">Zuordnung prüfen</button></div>`;
+    if(r.chk&&!r.done)h+=`<p class="fb no">Noch nicht ganz. Prüft die rot markierten Zuordnungen.</p>`}
+  if(r.hint&&!r.done)h+=`<p class="fb hint"><b>Tipp:</b> ${c.hint}</p>`;
+  if(r.done)h+=`<p class="fb ok"><b>${r.att<=1?"Gelöst im ersten Versuch, 10 Punkte.":"Gelöst, 4 Punkte."}</b> ${c.ex}</p>`;
+  return h}
+function codePanel(){
+  return `<p style="margin:14px 0 0;font-weight:600">Euer Ergebniscode für den Vergleich</p>
+  <span class="rc" id="rc">${esc(resultCode())}</span>
+  <div class="row"><button class="btn alt" type="button" id="copy">Code kopieren</button><span id="cpm" class="note" style="margin:0"></span></div>
+  <p class="note">Gebt den Code eurer Trainerin. Auf der Vergleichsseite werden alle Teams übereinandergelegt.</p>`}
+function partDone(){
+  if(!S.t1&&PART!=="3"){S.t1=Date.now();save()}
+  const p=Math.max(0,pts());
+  if(PART==="3"&&S.won)return report();
+  const pd=S.pend?`<p class="fb hint">${esc(S.pend)}</p>`:"";
+  if(PART!=="3")return `<p class="kick">${esc(CFG.title)} · geschafft</p><h2>${esc(A.name)} erkundet</h2>${pd}
+  <div class="find"><span>Eure Ziffer <b>${A.digit}</b></span><span>Punkte <b>${p}</b></span></div>
+  <p><b>Notiert euch die Ziffer ${A.digit}.</b> Ihr braucht sie in Teil 3, um die Schatzkammer zu öffnen.</p>${codePanel()}`;
+  return `<p class="kick">${esc(A.name)} erkundet</p><h2>Die Schatzkammer wartet</h2>${pd}
+  <div class="find"><span>Ziffer aus Teil 3 <b>${A.digit}</b></span></div>
+  <p>Für das Zahlenschloss braucht ihr die Ziffern aus allen drei Teilen.</p>
+  <div class="row"><button class="btn" type="button" data-go="v">Zur Schatzkammer</button></div>`}
+function chal(){
+  const {t,i}=S.cur;let h,c,id;
+  if(t==="v"){
+    if(!S.vault){return `<p class="kick">Schatzkammer</p><h2>Das Zahlenschloss</h2><p>Gebt die drei Ziffern in der Reihenfolge Teil 1, Teil 2, Teil 3 ein.</p>
+     <div class="code">${[0,1,2].map(n=>`<input id="c${n}" inputmode="numeric" maxlength="1" aria-label="Ziffer aus Teil ${n+1}">`).join("")}</div>
+     ${S.pend?`<p class="fb no">${esc(S.pend)}</p>`:""}<div class="row"><button class="btn" id="open" type="button">Schloss öffnen</button><button class="btn alt" type="button" data-back>Zur Karte</button></div>`}
+    if(S.won)return report();
+    c=VAULT[i];id=vid(i);h=`<p class="kick">Schatzkammer · Prüfung ${i+1} von ${VAULT.length}</p><div class="dots">${VAULT.map((_,j)=>`<i class="${R(vid(j)).done?"d":j===i?"c":""}"></i>`).join("")}</div>`}
+  else{c=A.c[i];id=cid(i);h=chHead(i)}
+  h+=body(c,id);const r=R(id);
+  h+=`<div class="row">`;
+  if(!r.done&&!r.hint)h+=`<button class="btn alt" type="button" id="hint">Tipp (−3)</button>`;
+  if(r.done){
+    if(t==="v"){const nx=VAULT.findIndex((_,j)=>!R(vid(j)).done);h+=nx>=0?`<button class="btn" type="button" id="next">Nächste Prüfung</button>`:`<button class="btn" type="button" id="fin">Schatz heben</button>`}
+    else{const nx=A.c.findIndex((_,j)=>!R(cid(j)).done);h+=nx>=0?`<button class="btn" type="button" id="next">Nächste Aufgabe</button>`:`<button class="btn" type="button" data-back>Tempel abschließen</button>`}}
+  h+=`<button class="btn alt" type="button" data-back>Zur Karte</button></div>`;
+  return h}
+function report(){
+  if(!S.t1){S.t1=Date.now();save()}
+  const e=Math.floor((S.t1-S.t0)/60000);
+  return `<p class="kick">Expeditionsbericht von ${esc(S.team)}</p><h2>Der Schatz ist gehoben</h2>
+  <p class="big">${Math.max(0,pts())} Punkte</p><p style="margin:4px 0 0">in Teil 3 und der Schatzkammer, ${e<1?"unter einer Minute":e===1?"eine Minute":e+" Minuten"}</p>
+  <p style="margin:14px 0 0;font-weight:600">Der eigentliche Schatz für den Kundenkontakt</p>
+  <ul class="tr"><li>Welche Erkrankung aus heute begegnet euch am Telefon wohl am häufigsten?</li><li>Bei welchem Krankheitsbild würdet ihr auf ein Präventions- oder Unterstützungsangebot hinweisen, und auf welches?</li><li>Wo endet eure Rolle, und wann verweist ihr an Ärztin, Arzt oder Psychotherapie?</li></ul>
+  ${codePanel()}`}
+function render(){
+  drawMap();hud();
+  P.innerHTML=!S.team?intro():S.cur?chal():aDone()?partDone():overview();
+  bind()}
+function bind(){
+  const $=s=>P.querySelector(s);
+  $("#go")?.addEventListener("click",()=>{const v=$("#team").value.trim();if(!v){$("#team").focus();return}S.team=v;S.t0=Date.now();save();render()});
+  $("#team")?.addEventListener("keydown",e=>{if(e.key==="Enter")$("#go").click()});
+  P.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>{S.cur=null;S.pend=null;save();render()}));
+  P.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>openT(b.dataset.go)));
+  $("#copy")?.addEventListener("click",async()=>{const m=$("#cpm");try{await navigator.clipboard.writeText(resultCode());m.textContent="Kopiert."}catch(e){m.textContent="Bitte den Code markieren und abschreiben."}});
+  if(!S.cur)return;
+  const {t,i}=S.cur,id=t==="v"?vid(i):cid(i),c=t==="v"?VAULT[i]:A.c[i];
+  if(t==="v"&&!S.vault){
+    $("#open").addEventListener("click",()=>{const v=[0,1,2].map(n=>$("#c"+n).value.trim()).join("");if(v===CFG.code){S.vault=true;S.pend=null}else{S.tries++;S.pend=S.tries>=3?"Das Schloss rührt sich nicht. Fehlt euch eine Ziffer? Fragt eure Trainerin.":"Das Schloss rührt sich nicht. Prüft die Reihenfolge: Teil 1, Teil 2, Teil 3."}save();render()});
+    [0,1,2].forEach(n=>{const el=$("#c"+n);el.addEventListener("input",()=>{if(el.value&&n<2)$("#c"+(n+1)).focus()})});
+    return}
+  if(!c)return;
+  const r=R(id);
+  const win=()=>{r.done=true;r.pts=r.att<=1?10:4;save();render()};
+  P.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{const j=+b.dataset.o;r.att++;if(c.o[j][1])win();else{r.wr=(r.wr||[]).concat(j);r.last=j;save();render()}}));
+  P.querySelectorAll("[data-up],[data-dn]").forEach(b=>b.addEventListener("click",()=>{const p=+(b.dataset.up??b.dataset.dn),q=b.dataset.up!=null?p-1:p+1;if(q<0||q>=r.ord.length)return;[r.ord[p],r.ord[q]]=[r.ord[q],r.ord[p]];r.chk=false;save();render()}));
+  P.querySelectorAll("[data-m]").forEach(s=>s.addEventListener("change",()=>{r.sel[+s.dataset.m]=s.value;r.chk=false;save()}));
+  $("#chk")?.addEventListener("click",()=>{r.att++;r.chk=true;const ok=c.k==="ord"?r.ord.every((j,p)=>j===p):c.items.every((it,j)=>r.sel[j]!==""&&+r.sel[j]===it[1]);if(ok)win();else{save();render()}});
+  $("#hint")?.addEventListener("click",()=>{r.hint=true;save();render()});
+  $("#next")?.addEventListener("click",()=>openT(t));
+  $("#fin")?.addEventListener("click",()=>{S.won=true;save();render()});
+}
+const modal=document.getElementById("modal");
+document.getElementById("reset").addEventListener("click",()=>{modal.classList.add("on");document.getElementById("mNo").focus()});
+document.getElementById("mNo").addEventListener("click",()=>modal.classList.remove("on"));
+document.getElementById("mYes").addEventListener("click",()=>{S=blank();save();modal.classList.remove("on");render();window.scrollTo(0,0)});
+let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+S=Object.assign(blank(),st||{});render();
+}
+</script>
+</body>
+</html>

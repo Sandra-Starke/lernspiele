@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expedition Medizin Vergleich</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: Auswertung für Trainerinnen, ruhig und klar, im Look der Expedition
+   IDEA ein ausgebreitetes Fundbuch, in dem die Funde aller Teams übereinanderliegen
+   PICTURE Raster Aufgaben mal Teams: jedes Feld zeigt, ob ein Team im ersten Versuch richtig lag
+   COLOUR Moosgrün als Rahmen, Pergament als Arbeitsfläche, Grün für sofort richtig, Ocker für später, Zinnober für die Besprechungsliste
+   TYPE Zilla Slab für Titel und Zahlen, Source Sans 3 für Text
+   LAYOUT oben Eingabe und Rangliste nebeneinander, darunter je Teil das Raster in voller Breite; Telefon untereinander */
+:root{color-scheme:light;--moss:#173528;--parch:#f6efdf;--ink:#1d1a14;--mute:#5b5243;--red:#c8401f;--ok:#2d7a4a;--late:#d39b2a;--none:#d9c9a6;--line:#d9c9a6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--moss);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{padding:20px max(4vw,16px) 12px;color:var(--parch)}
+h1{font:700 clamp(28px,3.6vw,44px)/1.05 "Zilla Slab",Georgia,serif;letter-spacing:-.02em;margin:0}
+.sub{margin:4px 0 0;color:#cfe0c9}
+.wrap{padding:0 max(4vw,16px) 28px;display:grid;gap:20px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.card{background:var(--parch);border-radius:16px;padding:20px clamp(16px,2.4vw,26px)}
+h2{font:700 24px/1.1 "Zilla Slab",serif;margin:0 0 8px}
+h3{font:700 20px/1.2 "Zilla Slab",serif;margin:18px 0 8px}
+textarea{width:100%;min-height:170px;font:16px/1.5 ui-monospace,Menlo,monospace;border:1.5px solid #b8925a;border-radius:10px;padding:10px;background:#fff;color:var(--ink)}
+button{font:600 16px "Source Sans 3",sans-serif;min-height:44px;border-radius:10px;cursor:pointer;padding:0 18px}
+.btn{background:var(--red);color:#fff;border:0}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.err{background:#fbe9e3;color:#6d2412;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:15px}
+.rank{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.rank th,.rank td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+.rank td.n,.rank th.n{text-align:right;white-space:nowrap}
+.rank tr:first-child td{font-weight:700}
+.scroll{overflow-x:auto}
+.grid{border-collapse:separate;border-spacing:3px;font-size:15px}
+.grid th{font-weight:600;text-align:left;padding:4px 6px;vertical-align:bottom}
+.grid th.tm{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:14px;max-height:9em;padding:6px 2px}
+.grid td.l{padding:4px 8px 4px 0;white-space:nowrap}
+.grid td.c{width:30px;height:30px;border-radius:6px;text-align:center;font-weight:700;font-size:13px;color:#fff}
+.c1{background:var(--ok)}.c2{background:var(--late);color:#2a1d05!important}.c0{background:var(--none)}
+.grid td.b{min-width:150px;padding-left:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:8px;align-items:center}
+.bar div{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.bar span{text-align:right;white-space:nowrap}
+tr.hot td.l{color:var(--red);font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:6px 0 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.talk{background:#fbe9e3;border-radius:10px;padding:10px 14px;margin:10px 0 0}
+.talk b{color:var(--red)}
+.empty{color:var(--mute)}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Expedition Medizin: Ergebnisse übereinanderlegen</h1>
+  <p class="sub">Vergleichsseite für die Trainerinnen · Codes aus Teil 1, 2 und 3 können gemischt eingefügt werden</p>
+</header>
+<div class="wrap">
+  <div class="top">
+    <section class="card">
+      <h2>Ergebniscodes der Teams</h2>
+      <label for="codes" class="note" style="display:block;margin:0 0 6px">Ein Code pro Zeile, zum Beispiel 1-KNIESCHEIBE-1121311211</label>
+      <textarea id="codes" spellcheck="false" autocomplete="off"></textarea>
+      <div class="row"><button class="btn" id="go" type="button">Übereinanderlegen</button><button class="btn alt" id="demo" type="button">Beispiel laden</button><button class="btn alt" id="clr" type="button">Leeren</button></div>
+      <div id="bad"></div>
+      <p class="note">Die Codes bleiben nur in diesem Browser gespeichert und werden nirgends übertragen.</p>
+    </section>
+    <section class="card" id="rankcard"><h2>Rangliste</h2><p class="empty">Noch keine Codes eingefügt.</p></section>
+  </div>
+  <section class="card" id="out" hidden></section>
+</div>
+<script>
+{
+const Q={"1": ["Knochen Erwachsener", "Aufbau Wirbelsäule", "Einteilung Erkrankungen", "Fall: Morgensteifigkeit", "Gicht Ursache", "Fall: Osteoporose-Art", "Oberschenkelhalsfraktur", "Rückenschmerz-Dauer", "Bandscheibenvorfall Therapie", "Fehlzeiten-Report MSE"], "2": ["Begriff Mortalität", "Krebstod bei Männern", "5-Jahres-Überleben", "Risikofaktor Lungenkrebs", "Diagnostik zuordnen", "Pankreas Prognose", "TNM: das N", "Darmkrebs Lokalisation", "Brustkrebs Nachsorge", "Brustkrebs erblich"], "3": ["Längste AU-Zeiten", "Häufigste Süchte", "Störungsgruppen", "Diagnose Depression", "Diagnose Sucht", "Sucht-Trias", "Wer verordnet Psychotherapie", "Sekundäre Demenz", "Schizophrenie häufigste Form", "Burnout", "Schatz: Krankheitskosten 2020", "Schatz: Niedrigschwelliges Angebot", "Schatz: Roter Faden"]};
+const KEY="exp-med-vergleich-v1";
+const ta=document.getElementById("codes");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DEMO="1-KNIESCHEIBE-1121311211\n1-MENISKUS-1131112b11\n1-WIRBEL-2121411211\n2-KNIESCHEIBE-1112131211\n2-MENISKUS-1112121111\n2-WIRBEL-1213111311\n3-KNIESCHEIBE-1211211111111\n3-MENISKUS-1311111121111\n3-WIRBEL-11121a1111211";
+try{ta.value=localStorage.getItem(KEY)||""}catch(e){}
+function parse(){
+  const ok={},bad=[];
+  ta.value.split(/\n/).map(s=>s.trim()).filter(Boolean).forEach(line=>{
+    const m=line.toUpperCase().replace(/\s+/g,"").match(/^([123])-([A-Z0-9]{1,12})-([0-9A-I]+)$/);
+    if(!m||m[3].length!==Q[m[1]].length){bad.push(line);return}
+    (ok[m[1]]=ok[m[1]]||{})[m[2]]=m[3].toLowerCase()});
+  return {ok,bad}}
+const att=ch=>ch==="0"?0:/[a-i]/.test(ch)?ch.charCodeAt(0)-96:+ch;
+const hint=ch=>/[a-i]/.test(ch);
+const ptsOf=s=>[...s].reduce((a,ch)=>{const n=att(ch);return a+(n===0?0:n===1?10:4)-(hint(ch)?3:0)},0);
+function render(){
+  try{localStorage.setItem(KEY,ta.value)}catch(e){}
+  const {ok,bad}=parse();
+  document.getElementById("bad").innerHTML=bad.length?`<div class="err">Nicht erkannt: ${bad.map(esc).join(", ")}. Prüft Teilnummer, Bindestriche und Länge.</div>`:"";
+  const teams={};
+  Object.entries(ok).forEach(([p,o])=>Object.entries(o).forEach(([t,s])=>{(teams[t]=teams[t]||{tot:0,parts:{}});teams[t].parts[p]=ptsOf(s);teams[t].tot+=ptsOf(s)}));
+  const rc=document.getElementById("rankcard"),out=document.getElementById("out");
+  const names=Object.keys(teams).sort((a,b)=>teams[b].tot-teams[a].tot);
+  if(!names.length){rc.innerHTML=`<h2>Rangliste</h2><p class="empty">Noch keine Codes eingefügt.</p>`;out.hidden=true;return}
+  rc.innerHTML=`<h2>Rangliste</h2><div class="scroll"><table class="rank"><thead><tr><th>Team</th><th class="n">Teil 1</th><th class="n">Teil 2</th><th class="n">Teil 3</th><th class="n">Gesamt</th></tr></thead><tbody>${names.map(n=>`<tr><td>${esc(n)}</td>${["1","2","3"].map(p=>`<td class="n">${teams[n].parts[p]??"–"}</td>`).join("")}<td class="n">${teams[n].tot}</td></tr>`).join("")}</tbody></table></div><p class="note">Teil 3 enthält die drei Prüfungen der Schatzkammer.</p>`;
+  let h=`<h2>Wo die Teams gemeinsam gestolpert sind</h2><div class="legend"><span><i class="c1"></i>im ersten Versuch richtig</span><span><i class="c2"></i>nach Fehlversuchen richtig (Zahl = Versuche)</span><span><i class="c0"></i>nicht gelöst</span><span>T = mit Tipp</span></div>`;
+  ["1","2","3"].filter(p=>ok[p]).forEach(p=>{
+    const tn=Object.keys(ok[p]).sort();
+    const rows=Q[p].map((lab,qi)=>{const first=tn.filter(t=>att(ok[p][t][qi])===1).length;return {lab,qi,first,share:Math.round(first/tn.length*100)}});
+    const hard=rows.slice().sort((a,b)=>a.share-b.share).filter(r=>r.share<100).slice(0,3);
+    h+=`<h3>${p==="1"?"Teil 1: Bewegungsapparat":p==="2"?"Teil 2: Krebserkrankungen":"Teil 3: Psyche und Schatzkammer"} · ${tn.length} ${tn.length===1?"Team":"Teams"}</h3>`;
+    h+=hard.length?`<p class="talk"><b>Zum Besprechen:</b> ${hard.map(r=>`${esc(r.lab)} (${r.share} % im ersten Versuch)`).join(" · ")}</p>`:`<p class="talk">Alle Teams haben jede Aufgabe im ersten Versuch gelöst.</p>`;
+    h+=`<div class="scroll"><table class="grid"><thead><tr><th>Aufgabe</th>${tn.map(t=>`<th class="tm">${esc(t)}</th>`).join("")}<th>im ersten Versuch</th></tr></thead><tbody>${rows.map(r=>`<tr class="${hard.includes(r)?"hot":""}"><td class="l">${r.qi+1}. ${esc(r.lab)}</td>${tn.map(t=>{const ch=ok[p][t][r.qi],n=att(ch);return `<td class="c ${n===0?"c0":n===1?"c1":"c2"}" title="${esc(t)}">${n>1?n:""}${hint(ch)?"T":""}</td>`}).join("")}<td class="b"><div class="bar"><div><i style="width:${r.share}%"></i></div><span>${r.share} %</span></div></td></tr>`).join("")}</tbody></table></div>`});
+  out.innerHTML=h;out.hidden=false}
+document.getElementById("go").addEventListener("click",render);
+document.getElementById("demo").addEventListener("click",()=>{ta.value=DEMO;render()});
+document.getElementById("clr").addEventListener("click",()=>{ta.value="";render();ta.focus()});
+render();
+}
+</script>
+</body>
+</html>
