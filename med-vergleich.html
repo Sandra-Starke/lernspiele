@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Expedition Medizin Vergleich</title>
+<title>Expedition Medizin Auswertung</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: Auswertung für Trainerinnen, ruhig und klar, im Look der Expedition
    IDEA ein ausgebreitetes Fundbuch, in dem die Funde aller Teams übereinanderliegen
-   PICTURE Raster Aufgaben mal Teams: jedes Feld zeigt, ob ein Team im ersten Versuch richtig lag
+   PICTURE Rangliste nur nach Punkten; Aufgabenübersicht über alle Teams zusammen, ohne Teamzuordnung
    COLOUR Moosgrün als Rahmen, Pergament als Arbeitsfläche, Grün für sofort richtig, Ocker für später, Zinnober für die Besprechungsliste
    TYPE Zilla Slab für Titel und Zahlen, Source Sans 3 für Text
-   LAYOUT oben Eingabe und Rangliste nebeneinander, darunter je Teil das Raster in voller Breite; Telefon untereinander */
+   LAYOUT oben Eingabe und Rangliste nebeneinander, darunter Gesamtübersicht der Aufgaben je Teil; Telefon untereinander */
 :root{color-scheme:light;--moss:#173528;--parch:#f6efdf;--ink:#1d1a14;--mute:#5b5243;--red:#c8401f;--ok:#2d7a4a;--late:#d39b2a;--none:#d9c9a6;--line:#d9c9a6}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -38,20 +38,21 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline
 .rank td.n,.rank th.n{text-align:right;white-space:nowrap}
 .rank tr:first-child td{font-weight:700}
 .scroll{overflow-x:auto}
-.grid{border-collapse:separate;border-spacing:3px;font-size:15px}
-.grid th{font-weight:600;text-align:left;padding:4px 6px;vertical-align:bottom}
-.grid th.tm{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:14px;max-height:9em;padding:6px 2px}
-.grid td.l{padding:4px 8px 4px 0;white-space:nowrap}
-.grid td.c{width:30px;height:30px;border-radius:6px;text-align:center;font-weight:700;font-size:13px;color:#fff}
-.c1{background:var(--ok)}.c2{background:var(--late);color:#2a1d05!important}.c0{background:var(--none)}
-.grid td.b{min-width:150px;padding-left:10px}
-.bar{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:8px;align-items:center}
-.bar div{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.stat{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.stat th,.stat td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.stat th{font-weight:600;font-size:14px;color:var(--mute)}
+.stat td.b{width:42%}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:8px;align-items:center}
+.bar div{height:12px;background:#ecc9bd;border-radius:6px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok)}
 .bar span{text-align:right;white-space:nowrap}
-tr.hot td.l{color:var(--red);font-weight:700}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:6px 0 0}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:10px 0 4px}
+.good{background:#e3f0e6;border-radius:10px;padding:10px 14px}
+.good b{color:var(--ok)}
+.two ol{margin:6px 0 0;padding-left:20px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
 .talk{background:#fbe9e3;border-radius:10px;padding:10px 14px;margin:10px 0 0}
 .talk b{color:var(--red)}
 .empty{color:var(--mute)}
@@ -60,8 +61,8 @@ tr.hot td.l{color:var(--red);font-weight:700}
 </head>
 <body>
 <header>
-  <h1>Expedition Medizin: Ergebnisse übereinanderlegen</h1>
-  <p class="sub">Vergleichsseite für die Trainerinnen · Codes aus Teil 1, 2 und 3 können gemischt eingefügt werden</p>
+  <h1>Expedition Medizin: Auswertung</h1>
+  <p class="sub">Für die Trainerinnen · Rangliste nur nach Punkten, Aufgaben nur als Gesamtübersicht ohne Teamzuordnung · Codes aus Teil 1, 2 und 3 können gemischt eingefügt werden</p>
 </header>
 <div class="wrap">
   <div class="top">
@@ -69,7 +70,7 @@ tr.hot td.l{color:var(--red);font-weight:700}
       <h2>Ergebniscodes der Teams</h2>
       <label for="codes" class="note" style="display:block;margin:0 0 6px">Ein Code pro Zeile, zum Beispiel 1-KNIESCHEIBE-1121311211</label>
       <textarea id="codes" spellcheck="false" autocomplete="off"></textarea>
-      <div class="row"><button class="btn" id="go" type="button">Übereinanderlegen</button><button class="btn alt" id="demo" type="button">Beispiel laden</button><button class="btn alt" id="clr" type="button">Leeren</button></div>
+      <div class="row"><button class="btn" id="go" type="button">Auswerten</button><button class="btn alt" id="demo" type="button">Beispiel laden</button><button class="btn alt" id="clr" type="button">Leeren</button></div>
       <div id="bad"></div>
       <p class="note">Die Codes bleiben nur in diesem Browser gespeichert und werden nirgends übertragen.</p>
     </section>
@@ -104,15 +105,18 @@ function render(){
   const rc=document.getElementById("rankcard"),out=document.getElementById("out");
   const names=Object.keys(teams).sort((a,b)=>teams[b].tot-teams[a].tot);
   if(!names.length){rc.innerHTML=`<h2>Rangliste</h2><p class="empty">Noch keine Codes eingefügt.</p>`;out.hidden=true;return}
-  rc.innerHTML=`<h2>Rangliste</h2><div class="scroll"><table class="rank"><thead><tr><th>Team</th><th class="n">Teil 1</th><th class="n">Teil 2</th><th class="n">Teil 3</th><th class="n">Gesamt</th></tr></thead><tbody>${names.map(n=>`<tr><td>${esc(n)}</td>${["1","2","3"].map(p=>`<td class="n">${teams[n].parts[p]??"–"}</td>`).join("")}<td class="n">${teams[n].tot}</td></tr>`).join("")}</tbody></table></div><p class="note">Teil 3 enthält die drei Prüfungen der Schatzkammer.</p>`;
-  let h=`<h2>Wo die Teams gemeinsam gestolpert sind</h2><div class="legend"><span><i class="c1"></i>im ersten Versuch richtig</span><span><i class="c2"></i>nach Fehlversuchen richtig (Zahl = Versuche)</span><span><i class="c0"></i>nicht gelöst</span><span>T = mit Tipp</span></div>`;
+  let place=0,prev=null;
+  const rows=names.map((n,i)=>{if(teams[n].tot!==prev){place=i+1;prev=teams[n].tot}return `<tr><td class="n">${place}.</td><td>${esc(n)}</td><td class="n">${teams[n].tot}</td></tr>`}).join("");
+  rc.innerHTML=`<h2>Rangliste</h2><div class="scroll"><table class="rank"><thead><tr><th class="n">Platz</th><th>Team</th><th class="n">Punkte</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Summe aller eingefügten Teile, inklusive Schatzkammer. Gleiche Punktzahl = gleicher Platz.</p>`;
+  let h=`<h2>Aufgaben im Überblick</h2><p class="note" style="margin:0">Alle Teams zusammengefasst. Es wird nicht angezeigt, welches Team welche Aufgabe gelöst hat.</p><div class="legend"><span><i style="background:var(--ok)"></i>im ersten Versuch richtig</span><span><i style="background:#ecc9bd"></i>zunächst falsch beantwortet</span></div>`;
   ["1","2","3"].filter(p=>ok[p]).forEach(p=>{
-    const tn=Object.keys(ok[p]).sort();
-    const rows=Q[p].map((lab,qi)=>{const first=tn.filter(t=>att(ok[p][t][qi])===1).length;return {lab,qi,first,share:Math.round(first/tn.length*100)}});
-    const hard=rows.slice().sort((a,b)=>a.share-b.share).filter(r=>r.share<100).slice(0,3);
-    h+=`<h3>${p==="1"?"Teil 1: Bewegungsapparat":p==="2"?"Teil 2: Krebserkrankungen":"Teil 3: Psyche und Schatzkammer"} · ${tn.length} ${tn.length===1?"Team":"Teams"}</h3>`;
-    h+=hard.length?`<p class="talk"><b>Zum Besprechen:</b> ${hard.map(r=>`${esc(r.lab)} (${r.share} % im ersten Versuch)`).join(" · ")}</p>`:`<p class="talk">Alle Teams haben jede Aufgabe im ersten Versuch gelöst.</p>`;
-    h+=`<div class="scroll"><table class="grid"><thead><tr><th>Aufgabe</th>${tn.map(t=>`<th class="tm">${esc(t)}</th>`).join("")}<th>im ersten Versuch</th></tr></thead><tbody>${rows.map(r=>`<tr class="${hard.includes(r)?"hot":""}"><td class="l">${r.qi+1}. ${esc(r.lab)}</td>${tn.map(t=>{const ch=ok[p][t][r.qi],n=att(ch);return `<td class="c ${n===0?"c0":n===1?"c1":"c2"}" title="${esc(t)}">${n>1?n:""}${hint(ch)?"T":""}</td>`}).join("")}<td class="b"><div class="bar"><div><i style="width:${r.share}%"></i></div><span>${r.share} %</span></div></td></tr>`).join("")}</tbody></table></div>`});
+    const tn=Object.keys(ok[p]),cnt=tn.length;
+    const rs=Q[p].map((lab,qi)=>{const first=tn.filter(t=>att(ok[p][t][qi])===1).length;return {lab,qi,share:Math.round(first/cnt*100)}});
+    const best=rs.slice().sort((x,y)=>y.share-x.share||x.qi-y.qi).filter(r=>r.share>0).slice(0,3);
+    const worst=rs.slice().sort((x,y)=>x.share-y.share||x.qi-y.qi).filter(r=>r.share<100).slice(0,3);
+    h+=`<h3>${p==="1"?"Teil 1: Bewegungsapparat":p==="2"?"Teil 2: Krebserkrankungen":"Teil 3: Psyche und Schatzkammer"} · ${cnt} ${cnt===1?"Team":"Teams"}</h3>`;
+    h+=`<div class="two"><div class="good"><b>Von den meisten richtig beantwortet</b>${best.length?`<ol>${best.map(r=>`<li>${esc(r.lab)} (${r.share} %)</li>`).join("")}</ol>`:`<p class="note">Keine Aufgabe im ersten Versuch gelöst.</p>`}</div><div class="talk" style="margin:0"><b>Von den meisten zunächst falsch beantwortet – zum Besprechen</b>${worst.length?`<ol>${worst.map(r=>`<li>${esc(r.lab)} (${100-r.share} % falsch)</li>`).join("")}</ol>`:`<p class="note">Alle Aufgaben wurden im ersten Versuch richtig gelöst.</p>`}</div></div>`;
+    h+=`<div class="scroll"><table class="stat"><thead><tr><th>Aufgabe</th><th>Anteil im ersten Versuch richtig</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${r.qi+1}. ${esc(r.lab)}</td><td class="b"><div class="bar"><div><i style="width:${r.share}%"></i></div><span>${r.share} %</span></div></td></tr>`).join("")}</tbody></table></div>`});
   out.innerHTML=h;out.hidden=false}
 document.getElementById("go").addEventListener("click",render);
 document.getElementById("demo").addEventListener("click",()=>{ta.value=DEMO;render()});
