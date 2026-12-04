@@ -77,6 +77,8 @@ ul.tr{margin:6px 0 0;padding-left:20px}
 .gk{margin:0 0 6px;font:700 15px "Zilla Slab",serif;color:var(--red)}
 .gt{margin:0 0 10px;font-size:17px}
 .gt b{font-family:"Zilla Slab",serif}
+.foot{padding:0 max(4vw,16px) 28px}
+.foot .btn.alt{color:#e9f1e4;border-color:#e9f1e4}
 details{color:#dfe9d9;padding:0 max(4vw,16px) 28px;font-size:15px}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 details p,details li{max-width:70ch}
@@ -106,13 +108,7 @@ details p,details li{max-width:70ch}
   <div class="mapbox"><svg id="map" viewBox="0 0 800 525" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Expeditionskarte mit drei Tempeln und Schatzkammer"></svg></div>
   <section class="panel" id="panel" aria-live="polite"></section>
 </main>
-<details>
-  <summary>Hinweise für die Lehrende</summary>
-  <p>Gedacht als Abschluss der Vorlesung (etwa 20 bis 25 Minuten), gespielt in Zweier- oder Dreierteams auf einem Gerät pro Team. Die Tempel decken die Foliensätze 02–04 (Wandel), 05–08 (Qualität) und 09–11 (Projekte) ab. In der Schatzkammer wartet nach der letzten Prüfung ein Schatz: eine überraschende Erkenntnis aus der Organisationsforschung. Alle Fälle sind fiktiv und liegen bewusst außerhalb der Fallstudie der Prüfung.</p>
-  <p>Auswertung: Lassen Sie sich am Ende die Punktzahl und den Expeditionsbericht zeigen und besprechen Sie die Aufgaben, bei denen viele Teams mehrere Versuche brauchten. Das Spiel speichert nichts außerhalb des jeweiligen Browsers; es werden keine Namen oder Daten übertragen.</p>
-  <p>Punkte: 10 für eine richtige Antwort im ersten Versuch, 4 für eine richtige Antwort nach Fehlversuchen, ein Tipp kostet 3 Punkte.</p>
-  <p><button class="btn alt" id="reset" type="button" style="color:#e9f1e4;border-color:#e9f1e4">Spiel zurücksetzen</button></p>
-</details>
+<footer class="foot"><button class="btn alt" id="reset" type="button">Spiel zurücksetzen</button></footer>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div><p id="mT" style="margin:0 0 12px;font-weight:600">Expedition wirklich neu starten? Punkte und Fortschritt gehen verloren.</p><div class="row"><button class="btn" id="mYes" type="button">Neu starten</button><button class="btn alt" id="mNo" type="button">Abbrechen</button></div></div></div>
 <script>
 {
