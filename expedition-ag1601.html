@@ -314,7 +314,7 @@ function report(){
   if(!S.t1){S.t1=Date.now();save()}
   const e=Math.floor((S.t1-S.t0)/60000);
   const per=T.map(t=>{const p=t.c.reduce((a,_,j)=>a+R(cid(t.id,j)).pts,0);return [t.short,p,t.c.length*10]});
-  return `<p class="kick">Expeditionsbericht von ${esc(S.team)}</p><h2>Der Schatz ist gehoben</h2>
+  return `<p class="kick">Expeditionsbericht von ${esc(S.team)}</p><h2>Der Schatz ist gehoben: Erkenntnisse aus der Organisationsforschung</h2>
   <p class="big">${Math.max(0,pts())} Punkte</p><p style="margin:4px 0 0">in ${e<1?"unter einer Minute":e===1?"einer Minute":e+" Minuten"}, ${(n=>n===0?"alle Aufgaben im ersten Versuch":n===1?"eine Aufgabe mit mehreren Versuchen":n+" Aufgaben mit mehreren Versuchen")(Object.values(S.res).filter(r=>r.att>1).length)}</p>
   <div class="bars">${per.map(([n,p,m])=>`<div class="bar"><span>${n}</span><div><i style="width:${Math.round(p/m*100)}%"></i></div><span>${p} / ${m}</span></div>`).join("")}</div>
   <div class="gem"><p class="gk">Euer Schatz</p><p class="gt" id="gem">${GEMS[S.gem%GEMS.length]}</p><button class="btn alt" type="button" id="more">Noch eine Münze ziehen</button></div>
