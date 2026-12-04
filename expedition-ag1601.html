@@ -73,6 +73,10 @@ select,input{font:16px "Source Sans 3",sans-serif;min-height:44px;border:1.5px s
 .big{margin:10px 0 0;font:700 clamp(40px,6vw,64px)/1 "Zilla Slab",serif;color:var(--red)}
 ul.tr{margin:6px 0 0;padding-left:20px}
 .note{font-size:14px;color:var(--mute);margin:14px 0 0}
+.gem{margin:16px 0 0;background:linear-gradient(135deg,#f3e2b6,#e9d6ad);border:2px solid #b8925a;border-radius:14px;padding:16px 18px}
+.gk{margin:0 0 6px;font:700 15px "Zilla Slab",serif;color:var(--red)}
+.gt{margin:0 0 10px;font-size:17px}
+.gt b{font-family:"Zilla Slab",serif}
 details{color:#dfe9d9;padding:0 max(4vw,16px) 28px;font-size:15px}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 details p,details li{max-width:70ch}
@@ -104,7 +108,7 @@ details p,details li{max-width:70ch}
 </main>
 <details>
   <summary>Hinweise für die Lehrende</summary>
-  <p>Gedacht für die ersten 20 bis 25 Minuten der Sitzung am 16.12., gespielt in Zweier- oder Dreierteams auf einem Gerät pro Team. Die Tempel decken die Foliensätze 02–04 (Wandel), 05–08 (Qualität) und 09–11 (Projekte) ab, die Schatzkammer leitet zur Kennzahlenlogik von PLG 4 über. Alle Fälle sind fiktiv und liegen bewusst außerhalb der Fallstudie der Prüfung.</p>
+  <p>Gedacht als Abschluss der Vorlesung (etwa 20 bis 25 Minuten), gespielt in Zweier- oder Dreierteams auf einem Gerät pro Team. Die Tempel decken die Foliensätze 02–04 (Wandel), 05–08 (Qualität) und 09–11 (Projekte) ab. In der Schatzkammer wartet nach der letzten Prüfung ein Schatz: eine überraschende Erkenntnis aus der Organisationsforschung. Alle Fälle sind fiktiv und liegen bewusst außerhalb der Fallstudie der Prüfung.</p>
   <p>Auswertung: Lassen Sie sich am Ende die Punktzahl und den Expeditionsbericht zeigen und besprechen Sie die Aufgaben, bei denen viele Teams mehrere Versuche brauchten. Das Spiel speichert nichts außerhalb des jeweiligen Browsers; es werden keine Namen oder Daten übertragen.</p>
   <p>Punkte: 10 für eine richtige Antwort im ersten Versuch, 4 für eine richtige Antwort nach Fehlversuchen, ein Tipp kostet 3 Punkte.</p>
   <p><button class="btn alt" id="reset" type="button" style="color:#e9f1e4;border-color:#e9f1e4">Spiel zurücksetzen</button></p>
@@ -196,10 +200,16 @@ const V={k:"mc",q:"Letzte Prüfung vor dem Schatz: Welche Kennzahl ist vollstän
   ["Die Sturzrate soll deutlich sinken.",0,"„Deutlich“ ist nicht messbar."],
   ["Sturzrate je 1.000 Belegungstage: Ausgangswert 3,1 (2026), Zielwert 2,0 bis 30.09.2027, Messung quartalsweise",1,""],
   ["Alle Stürze werden dokumentiert.",0,"Das ist eine Maßnahme, keine Zielkennzahl."]],
-  ex:"Eine steuerbare Kennzahl hat Definition und Bezugsgröße, Ausgangswert, Zielwert, Termin und Messrhythmus. Genau das braucht ihr heute für PLG 4.",hint:"Prüfen Sie: Bezugsgröße, Ausgangswert, Zielwert, Zeitpunkt."};
+  ex:"Eine steuerbare Kennzahl hat Definition und Bezugsgröße, Ausgangswert, Zielwert, Termin und Messrhythmus. Damit wird aus einem guten Vorsatz ein steuerbares Ziel.",hint:"Prüfen Sie: Bezugsgröße, Ausgangswert, Zielwert, Zeitpunkt."};
 const KEY="exp-ag1601-v1";
 let S;
-const blank=()=>({team:"",t0:0,t1:0,res:{},cur:null,vault:false,won:false,pend:null});
+const blank=()=>({team:"",t0:0,t1:0,res:{},cur:null,vault:false,won:false,pend:null,gem:Math.floor(Math.random()*97)});
+const GEMS=[
+ "<b>Das Licht, das immer half:</b> In den 1920er-Jahren testeten Forschende in den Hawthorne-Werken bei Chicago, ob helleres Licht die Arbeitsleistung steigert. Sie stieg. Dann dimmten sie das Licht wieder, und die Leistung stieg trotzdem. Die Beschäftigten fühlten sich schlicht beachtet. Seitdem heißt das Hawthorne-Effekt. Heutige Nachanalysen sehen die Daten zwar kritischer, die Pointe aber bleibt: Aufmerksamkeit ist auch eine Intervention.",
+ "<b>Mehr Leute, weniger Zug:</b> Der französische Agraringenieur Maximilien Ringelmann ließ Männer an einem Seil ziehen, allein und in Gruppen. Je größer die Gruppe, desto weniger zog jeder Einzelne. Ringelmann veröffentlichte das 1913. Heute heißt das Phänomen soziales Faulenzen, und es erklärt so manches Meeting mit zwölf Teilnehmenden.",
+ "<b>Das Parkinsonsche Gesetz:</b> „Arbeit dehnt sich in genau dem Maß aus, wie Zeit für ihre Erledigung zur Verfügung steht.“ Der Historiker C. Northcote Parkinson schrieb das 1955 als ironischen Essay im Economist. Er bewies es unter anderem damit, dass die britische Admiralität immer mehr Beamte beschäftigte, während die Zahl der Schiffe sank. Projektpläne mit großzügigem Puffer kennen den Effekt.",
+ "<b>Kultur frisst Strategie zum Frühstück:</b> Der Satz gilt als Klassiker von Peter Drucker und hängt in vielen Büros. Zitatforscher haben ihn in Druckers Werken allerdings nie gefunden. Eine Organisationsweisheit ohne nachweisbaren Urheber: Auch das ist ein bisschen Organisationskultur.",
+ "<b>Die Zwei-Pizza-Regel:</b> Amazon-Gründer Jeff Bezos soll vorgegeben haben, dass ein Team nicht größer sein darf, als zwei Pizzen satt machen. Dahinter steckt ernste Mathematik: Mit jeder weiteren Person wächst die Zahl der Kommunikationswege. Bei 6 Personen sind es 15, bei 12 schon 66."];
 const P=document.getElementById("panel"),M=document.getElementById("map");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cid=(t,i)=>t+i;
@@ -291,7 +301,7 @@ function chal(){
      <div class="code">${[0,1,2].map(n=>`<input id="c${n}" inputmode="numeric" maxlength="1" aria-label="Ziffer ${n+1}">`).join("")}</div>
      ${S.pend?`<p class="fb no">${esc(S.pend)}</p>`:""}<div class="row"><button class="btn" id="open" type="button">Schloss öffnen</button><button class="btn alt" type="button" data-back>Zur Karte</button></div>`}
     if(S.won)return report();
-    h=`<p class="kick">Schatzkammer · Übergang zu PLG 4</p><h2>Die letzte Prüfung</h2>`}
+    h=`<p class="kick">Schatzkammer · Kennzahlen</p><h2>Die letzte Prüfung</h2>`}
   else{tt=T.find(z=>z.id===t);c=tt.c[i];id=cid(t,i);h=chHead(tt,i)}
   h+=body(c,id);const r=R(id);
   h+=`<div class="row">`;
@@ -305,10 +315,9 @@ function report(){
   const e=Math.floor((S.t1-S.t0)/60000);
   const per=T.map(t=>{const p=t.c.reduce((a,_,j)=>a+R(cid(t.id,j)).pts,0);return [t.short,p,t.c.length*10]});
   return `<p class="kick">Expeditionsbericht von ${esc(S.team)}</p><h2>Der Schatz ist gehoben</h2>
-  <p class="big">${Math.max(0,pts())} Punkte</p><p style="margin:4px 0 0">in ${e===1?"einer Minute":e+" Minuten"}, ${(n=>n===0?"alle Aufgaben im ersten Versuch":n===1?"eine Aufgabe mit mehreren Versuchen":n+" Aufgaben mit mehreren Versuchen")(Object.values(S.res).filter(r=>r.att>1).length)}</p>
+  <p class="big">${Math.max(0,pts())} Punkte</p><p style="margin:4px 0 0">in ${e<1?"unter einer Minute":e===1?"einer Minute":e+" Minuten"}, ${(n=>n===0?"alle Aufgaben im ersten Versuch":n===1?"eine Aufgabe mit mehreren Versuchen":n+" Aufgaben mit mehreren Versuchen")(Object.values(S.res).filter(r=>r.att>1).length)}</p>
   <div class="bars">${per.map(([n,p,m])=>`<div class="bar"><span>${n}</span><div><i style="width:${Math.round(p/m*100)}%"></i></div><span>${p} / ${m}</span></div>`).join("")}</div>
-  <p style="margin:0;font-weight:600">Der eigentliche Schatz: drei Fragen für euer PLG 4 heute</p>
-  <ul class="tr"><li>Welche Kennzahl eures Projekts hat schon einen belegten Ausgangswert, und woher stammt er?</li><li>Welches Risiko eures Projekts würde eure Ampel als Erstes auf Rot stellen?</li><li>Was müsste nach Projektende passieren, damit das Neue bleibt (Refreezing)?</li></ul>
+  <div class="gem"><p class="gk">Euer Schatz</p><p class="gt" id="gem">${GEMS[S.gem%GEMS.length]}</p><button class="btn alt" type="button" id="more">Noch eine Münze ziehen</button></div>
   <div class="row"><button class="btn alt" type="button" data-back>Zur Karte</button></div>`}
 function render(){
   drawMap();hud();
@@ -330,6 +339,7 @@ function bind(){
   $("#hint")?.addEventListener("click",()=>{r.hint=true;save();render()});
   $("#next")?.addEventListener("click",()=>openT(t));
   $("#fin")?.addEventListener("click",()=>{S.won=true;save();render()});
+  $("#more")?.addEventListener("click",()=>{S.gem=(S.gem+1)%GEMS.length;save();$("#gem").innerHTML=GEMS[S.gem]});
   $("#open")?.addEventListener("click",()=>{const v=[0,1,2].map(n=>$("#c"+n).value.trim()).join("");if(v===T.map(z=>z.digit).join("")){S.vault=true;S.pend=null}else S.pend="Das Schloss rührt sich nicht. Prüft die Reihenfolge: Wandel, Qualität, Projekte.";save();render()});
   [0,1,2].forEach(n=>{const el=$("#c"+n);el?.addEventListener("input",()=>{if(el.value&&n<2)$("#c"+(n+1)).focus()})});
 }
