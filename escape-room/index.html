@@ -79,24 +79,24 @@
 const ROOMS = [
  {
   title: "Raum 1: Die Anmeldung",
-  story: "Montag, 8 Uhr. Euer Team bekommt heute Copilot Chat. Die Tür zum Büro öffnet sich erst, wenn ihr zeigt, dass ihr sicher startet.",
+  story: "Montag, 8 Uhr. Euer Team bekommt heute Copilot Chat. Er ist bei euch sicher eingerichtet, und sensible Inhalte sind mit Microsoft Purview gekennzeichnet. Trotzdem gilt zum Start: Mit sensiblen Daten geht ihr im KI-Chat vorsichtig um. Die Tür öffnet sich, wenn ihr wisst, worauf ihr achtet.",
   fragment: "KO",
   expert: { role: "Datenschutz-Lotsin", facts: [
-    "Achtet darauf, mit welchem Konto ihr angemeldet seid. Das Konto entscheidet, welcher Schutz gilt.",
-    "Geschützt heißt nicht, dass alles erlaubt ist. Für besonders sensible Daten gibt es eigene Regeln und eigens freigegebene Werkzeuge.",
-    "Denkt an das Sozialgeheimnis. Fragt euch bei jedem Beispiel: Könnte jemand die Person dahinter erkennen? Manchmal reichen schon zwei, drei Angaben zusammen.",
+    "Mit dem Arbeitskonto gilt der Unternehmensdatenschutz. Welches Konto nehmt ihr also?",
+    "Mit Microsoft Purview sind sensible Inhalte gekennzeichnet, zum Beispiel als vertraulich. Schaut auf die Kennzeichnung, bevor ihr eine Datei nutzt.",
+    "Sicher eingerichtet ist ein guter Anfang. Zum Start bleibt ihr trotzdem vorsichtig mit sensiblen Daten. Fragt euch: Könnte jemand die Person dahinter erkennen? Manchmal reichen zwei, drei Angaben zusammen.",
     "Überlegt, woher Copilot Chat ohne Zusatzlizenz sein Wissen hat. Kann er von sich aus in eure Postfächer, Kanäle und Ordner schauen?"
   ]},
   tasks: [
    { type:"multi",
-     q:"Welche Aussagen zur Anmeldung bei Copilot Chat stimmen? Mehrere sind richtig.",
-     options:["Mit dem Arbeitskonto gilt der Unternehmensdatenschutz.","Mit dem privaten Konto ist es genauso sicher, solange man im Büronetz sitzt.","Mit dem Arbeitskonto sind Eingaben geschützt wie E-Mails und Dateien der Organisation.","Mit dem Arbeitskonto dürfen Versichertennummern in jeden Chat, weil ja alles geschützt ist."],
-     correct:[0,2],
-     hint:"Unternehmensdatenschutz heißt nicht, dass jedes Werkzeug für Sozialdaten freigegeben ist.",
-     explain:"Das Arbeitskonto schützt eure Eingaben. Für Sozialdaten braucht es trotzdem ein ausdrücklich freigegebenes Werkzeug." },
+     q:"Worauf achten wir, wenn wir mit Copilot Chat loslegen? Mehrere sind richtig.",
+     options:["Wir melden uns mit dem Arbeitskonto an.", "Wir gehen zum Start vorsichtig mit sensiblen Daten um, zum Beispiel mit Gesundheitsdaten von Versicherten.", "Copilot ist sicher eingerichtet, also müssen wir über Daten nicht mehr nachdenken.", "Wir schauen auf die Kennzeichnung einer Datei, bevor wir sie nutzen.", "Wir nutzen lieber das private Konto, dann bleiben Arbeit und KI getrennt."],
+     correct:[0,1,3],
+     hint:"Sicher eingerichtet heißt nicht, dass man nicht mehr hinschauen muss.",
+     explain:"Copilot ist sicher eingerichtet. Ihr meldet euch mit dem Arbeitskonto an, beachtet die Kennzeichnungen und geht zum Start vorsichtig mit sensiblen Daten um." },
    { type:"assign",
-     q:"Was darf in Copilot Chat? Achtung, nicht alles ist so anonym, wie es aussieht.",
-     cats:["Darf rein","Bleibt draußen"],
+     q:"Zum Start: Was geben wir Copilot Chat gern, und wo sind wir lieber vorsichtig? Achtung, nicht alles ist so anonym, wie es aussieht.",
+     cats:["Gut zum Start","Lieber vorsichtig"],
      items:[
        {t:"Ein Urteil des Bundessozialgerichts, veröffentlicht im Internet", c:0},
        {t:"„Frau M., 54, aus unserer Geschäftsstelle in Musterstadt fragt nach ihrem Krankengeld.“", c:1},
@@ -106,7 +106,7 @@ const ROOMS = [
        {t:"Dein eigener Entwurf für eine Teamrundmail ohne Personenbezug", c:0}
      ],
      hint:"Auch ohne Namen kann man Menschen erkennen. Eine Nummer oder Alter plus Ort reichen oft schon.",
-     explain:"Versichertennummern, Diagnosen und Angaben, über die man eine Person erkennt, bleiben draußen. Allgemeine Fragen und öffentliche Texte sind in Ordnung." },
+     explain:"Allgemeine Fragen, öffentliche Texte und eigene Entwürfe sind ein guter Start. Bei Angaben, über die man Versicherte erkennt, seid ihr vorsichtig." },
    { type:"choice",
      q:"Ihr nutzt Copilot Chat ohne Microsoft-365-Copilot-Lizenz und wollt wissen, was gestern in eurer Teambesprechung beschlossen wurde. Was funktioniert?",
      options:["Copilot Chat bitten, im Teams-Kanal nach der Besprechung zu suchen","Die Frage genauer formulieren, dann findet er das Protokoll im Web","Das Protokoll hochladen oder den Text einfügen und dann fragen","Copilot Chat bitten, die Einladung in Outlook zu öffnen"],
@@ -411,7 +411,7 @@ function viewEnd(){
       <div class="big">${fmt(elapsed())}</div>
       <p class="muted" style="text-align:center">Strafzeit enthalten: ${S.hints} ${S.hints===1?"Hinweis":"Hinweise"} und ${S.wrong} ${S.wrong===1?"falsche Antwort":"falsche Antworten"}</p></div>
     <div class="tip"><h3>Euer KI-Kompass</h3>
-      <p><b>Sicher starten:</b> Arbeitskonto, keine Sozialdaten im Chat.</p>
+      <p><b>Sicher starten:</b> Arbeitskonto, Kennzeichnungen beachten, vorsichtig mit sensiblen Daten.</p>
       <p><b>Gut fragen:</b> Rolle, Kontext, Aufgabe, Format.</p>
       <p><b>Richtig wählen:</b> Copilot Chat für Web und eigene Texte, Microsoft 365 Copilot für eure Arbeitsdaten, Agenten für wiederkehrende Aufgaben.</p>
       <p><b>Selbst entscheiden:</b> Die KI bereitet vor, ihr prüft und verantwortet.</p></div>
